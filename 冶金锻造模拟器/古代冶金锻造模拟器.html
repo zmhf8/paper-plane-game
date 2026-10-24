@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>古代冶金锻造互动模拟器 · 材料科学试错科普</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 20 20 12 16 4 20Z' fill='%23b08d3e' stroke='%233f3123' stroke-width='1.4'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   古代冶金锻造互动模拟器 · 全站样式
+   古朴简约国风工坊：米白 / 浅褐 / 暗金，松石点缀，CSS 全图形
+   ============================================================ */
+:root{
+  --bg:#f1e9d6; --bg2:#e9dfc7; --paper:#f8f2e3; --paper2:#efe5cd;
+  --brown:#8b6f4e; --brown-deep:#5c4632; --ink:#3d3020; --ink-soft:#6d5c44;
+  --gold:#b08d3e; --gold-soft:#d8c48a; --gold-line:#c9b577;
+  --teal:#3f7669; --teal-soft:#86a99b; --red:#9c3d2e; --red-soft:#c97057;
+  --line:#c9b98f; --line-soft:#ddd3b4;
+  --shadow:0 3px 10px rgba(93,74,44,.14);
+  --serif:"Kaiti SC","KaiTi","STKaiti","SimSun","Songti SC","Noto Serif CJK SC",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--serif); color:var(--ink); background:var(--bg);
+  background-image:repeating-linear-gradient(0deg, rgba(139,111,78,.035) 0 1px, transparent 1px 26px),
+                   repeating-linear-gradient(90deg, rgba(139,111,78,.028) 0 1px, transparent 1px 30px);
+  min-height:100vh; font-size:16px; line-height:1.65;
+  touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+.hidden{display:none !important}
+.muted{color:var(--ink-soft);font-size:14px}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:var(--paper);border-bottom:2px solid var(--gold-line);
+  box-shadow:0 2px 8px rgba(93,74,44,.12);
+}
+.topbar-in{max-width:1080px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--brown-deep);letter-spacing:2px;margin-right:6px}
+.brand .seal{width:30px;height:30px;background:var(--red);color:#f5ead2;display:grid;place-items:center;font-size:13px;border-radius:4px;box-shadow:inset 0 0 0 2px #f5ead2}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{
+  min-height:44px;padding:0 13px;border-radius:8px;color:var(--brown-deep);font-weight:600;letter-spacing:1px;
+  border:1px solid transparent;transition:all .18s;
+}
+.nav button:hover{background:var(--bg2);border-color:var(--line)}
+.nav button.on{background:var(--brown-deep);color:#f5ead2}
+.nav button.danger{border-color:var(--red);color:var(--red)}
+.nav button.danger:hover{background:var(--red);color:#fff}
+
+/* ============ 通用按钮 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 20px;border-radius:10px;font-weight:700;letter-spacing:1px;
+  border:1.5px solid var(--brown);background:var(--paper);color:var(--brown-deep);
+  transition:all .18s;text-align:center;
+}
+.btn:hover{background:var(--bg2);box-shadow:var(--shadow)}
+.btn:focus-visible,.nav button:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
+.btn.primary{background:linear-gradient(180deg,#a9864a,var(--gold));color:#faf3e0;border-color:#8a6a2f}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.teal{background:var(--teal);color:#f2f7f2;border-color:var(--teal)}
+.btn.teal:hover{background:#35675b}
+.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--brown-deep)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.btn.small{min-height:38px;padding:5px 13px;font-size:14px}
+
+/* ============ 面板与装饰 ============ */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);position:relative}
+.panel.double{border:1px solid var(--gold-line);box-shadow:0 0 0 3px rgba(200,181,119,.35),var(--shadow)}
+.panel .p-title{font-size:17px;font-weight:700;color:var(--brown-deep);letter-spacing:2px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel .p-title::before{content:"";width:14px;height:14px;background:var(--gold);border-radius:3px;transform:rotate(45deg);flex:none}
+.chop{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--red);color:#f5ead2;border-radius:5px;font-size:12px;box-shadow:inset 0 0 0 2px #f5ead2;flex:none;letter-spacing:1px}
+.sect-gap{margin-top:18px}
+
+/* ============ 视图容器 ============ */
+main{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
+.view{display:none}
+.view.on{display:block;animation:viewin .3s ease}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ============ 首页 Hero ============ */
+.hero{
+  position:relative;text-align:center;padding:34px 14px 26px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%, #f6eeda 0%, var(--bg) 68%);
+  border-bottom:1px solid var(--line-soft);
+}
+.hero .furnace{
+  width:150px;height:150px;margin:0 auto 6px;position:relative;
+  background:radial-gradient(circle at 50% 35%, #a9874c 0%, #8a6a35 55%, #6b4f26 100%);
+  border-radius:50%;box-shadow:inset 0 0 0 6px #5a4322, inset 0 0 0 9px #7a5c2f, 0 6px 16px rgba(93,74,44,.35);
+  animation:furnace-breathe 4s ease-in-out infinite;
+}
+@keyframes furnace-breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.hero .furnace::after{content:"";position:absolute;left:50%;top:12%;width:34px;height:20px;transform:translateX(-50%);background:radial-gradient(ellipse,#ffd98a 0%,#e8862e 60%,transparent 72%);border-radius:50%;filter:blur(2px);animation:flame 1.6s ease-in-out infinite}
+@keyframes flame{0%,100%{transform:translateX(-50%) scaleY(1);opacity:.95}50%{transform:translateX(-50%) scaleY(1.35);opacity:1}}
+.hero .ember{position:absolute;width:7px;height:7px;background:radial-gradient(circle,#ffb26b,#c96a2c 70%);border-radius:50%;opacity:0;animation:ember-float 4.5s linear infinite}
+.hero .ember.e1{left:22%;bottom:18%;animation-delay:0s}
+.hero .ember.e2{left:60%;bottom:10%;animation-delay:1.6s}
+.hero .ember.e3{left:76%;bottom:22%;animation-delay:3s}
+.hero .ember.e4{left:38%;bottom:6%;animation-delay:.7s}
+@keyframes ember-float{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}100%{transform:translate(-26px,-150px) scale(.4);opacity:0}}
+.hero h1{font-size:clamp(26px,5.4vw,42px);color:var(--brown-deep);letter-spacing:6px;line-height:1.4}
+.hero .sub{color:var(--ink-soft);font-size:clamp(14px,2.6vw,17px);margin:10px auto 4px;max-width:620px;letter-spacing:2px}
+.hero .steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 6px;color:var(--ink-soft);font-size:14px}
+.hero .steps span{border:1px dashed var(--gold-line);padding:4px 12px;border-radius:20px;background:var(--paper)}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.hero .dcrow{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+
+/* ============ 简介页 ============ */
+.intro-grid{display:grid;gap:14px;grid-template-columns:1fr}
+.iv-card h3{color:var(--brown-deep);letter-spacing:2px;margin-bottom:6px;font-size:16px}
+.iv-card .num{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--gold);color:#faf3e0;border-radius:50%;font-size:14px;margin-right:8px}
+.note-box{background:var(--paper2);border-left:4px solid var(--teal);padding:10px 14px;border-radius:6px;font-size:14.5px;color:var(--ink-soft)}
+.know-grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:6px}
+.know-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.know-card h4{color:var(--teal);letter-spacing:1px;margin-bottom:6px;font-size:15px}
+.know-card p{font-size:14.5px;color:var(--ink-soft)}
+
+/* ============ 时间轴选择器（横向时代步进） ============ */
+.stepper{display:flex;align-items:stretch;gap:0;position:relative;margin:4px 0 18px;flex-wrap:wrap}
+.step{flex:1;min-width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;position:relative;border-radius:10px;transition:background .2s}
+.step:hover{background:var(--paper2)}
+.step .dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;border:2px solid var(--line);background:var(--paper);color:var(--ink-soft);transition:all .2s}
+.step.done .dot{background:var(--teal);border-color:var(--teal);color:#f2f7f2}
+.step.cur .dot{background:var(--gold);border-color:var(--brown-deep);color:#faf3e0;box-shadow:0 0 0 4px rgba(176,141,62,.3)}
+.step.lock .dot{opacity:.5;filter:grayscale(.8)}
+.step .nm{font-size:14px;font-weight:700;color:var(--brown-deep)}
+.step .art{font-size:12px;color:var(--ink-soft)}
+.step .lock-tag{font-size:11px;color:var(--red-soft)}
+.stepper .link{display:none}
+@media (min-width:640px){
+  .stepper .link{display:block;position:absolute;top:29px;left:7%;right:7%;height:2px;background:var(--line-soft);z-index:0}
+  .step{background:var(--paper);box-shadow:var(--shadow);margin:0 3px}
+}
+
+/* ============ 工坊操作台 ============ */
+.forge-layout{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:900px){.forge-layout{grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)}}
+.param-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;position:relative}
+.param-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.param-head .ic{width:34px;height:34px;border-radius:8px;background:var(--bg2);display:grid;place-items:center;font-size:18px;border:1px solid var(--line)}
+.param-head b{font-size:16px;color:var(--brown-deep);letter-spacing:1px}
+.param-head .val{margin-left:auto;font-weight:700;color:var(--gold);font-size:17px;background:var(--bg2);padding:2px 12px;border-radius:16px}
+.lock-tag{background:var(--paper2);border:1px dashed var(--line);color:var(--ink-soft);font-size:12.5px;padding:2px 10px;border-radius:12px}
+/* 标尺 */
+.scale{position:relative;padding:6px 6px 14px}
+.scale .zone{position:absolute;top:8px;height:14px;background:rgba(176,141,62,.3);border:1px solid var(--gold-soft);border-radius:8px;pointer-events:none;z-index:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;position:relative;z-index:1;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#d8c9a3,#b0935f);border:1px solid var(--gold-line)}
+input[type=range]::-moz-range-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#d8c9a3,#b0935f);border:1px solid var(--gold-line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#caa95c,var(--brown-deep));border:3px solid var(--gold-soft);box-shadow:0 2px 5px rgba(60,45,25,.4);margin-top:-9px;cursor:grab}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#caa95c,var(--brown-deep));border:3px solid var(--gold-soft);box-shadow:0 2px 5px rgba(60,45,25,.4);cursor:grab}
+input[type=range]:active::-webkit-slider-thumb{cursor:grabbing;transform:scale(1.1)}
+input[type=range]:disabled{opacity:.5}
+input[type=range]:disabled::-webkit-slider-thumb{cursor:not-allowed}
+.scale-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-top:4px}
+.bubble{position:absolute;top:-6px;transform:translateX(-50%);background:var(--brown-deep);color:#f5ead2;font-size:12.5px;padding:2px 9px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;z-index:5}
+.bubble.show{opacity:1}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--brown-deep)}
+.scale-tip{font-size:13px;color:var(--ink-soft);margin-top:2px;line-height:1.55}
+body.dif-expert .scale-tip,body.dif-expert .zone{display:none}
+body.dif-expert .param-head .val{color:var(--brown-deep)}
+
+/* 模式开关 */
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--ink-soft);user-select:none;min-height:44px;padding:0 6px}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .bar{width:44px;height:24px;border-radius:14px;background:var(--line-soft);border:1px solid var(--line);position:relative;transition:background .2s;flex:none}
+.switch .bar::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked + .bar{background:var(--teal)}
+.switch input:checked + .bar::after{left:22px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:6px 16px;background:var(--paper);color:var(--ink-soft);font-weight:600;letter-spacing:1px;border-right:1px solid var(--line-soft)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--brown-deep);color:#f5ead2}
+.sv-options{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.sv-options .opt{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13.5px;background:var(--paper);cursor:pointer}
+.sv-options .opt.on{background:var(--teal);color:#f2f7f2;border-color:var(--teal)}
+
+/* 预设库 */
+.preset-list{display:grid;gap:10px}
+.preset{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:11px 12px;text-align:left;transition:all .15s;min-height:44px}
+.preset:hover{background:var(--bg2);border-color:var(--gold);box-shadow:var(--shadow)}
+.preset b{display:block;font-size:14.5px;color:var(--brown-deep);letter-spacing:.5px}
+.preset span{font-size:12.5px;color:var(--ink-soft)}
+.preset.tag b::before{content:"◎ ";color:var(--gold)}
+
+/* ============ Q版讲解员 ============ */
+.docent{position:relative;width:66px;height:96px;flex:none}
+.docent .dc-bun{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:14px;height:14px;background:#2c2320;border-radius:50%}
+.docent .dc-pin{position:absolute;top:4px;left:50%;transform:translateX(-50%) rotate(24deg);width:26px;height:5px;background:linear-gradient(90deg,#e0c576,#b08d3e,#e0c576);border-radius:3px;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.docent .dc-pin::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%) rotate(45deg);background:#7a5c2f;border-radius:1px}
+.docent .dc-head{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:32px;height:32px;background:#f0d9bc;border-radius:48% 48% 46% 46%;z-index:1}
+.docent .dc-bang{position:absolute;top:-2px;left:-1px;right:-1px;height:15px;background:#2c2320;border-radius:52% 52% 34% 34%}
+.docent .dc-strand{position:absolute;top:34px;width:9px;height:24px;background:#2c2320;border-radius:0 0 8px 8px}
+.docent .dc-strand.l{left:17px;transform:rotate(6deg)}
+.docent .dc-strand.r{right:17px;transform:rotate(-6deg)}
+.docent .dc-face{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:20px;height:16px}
+.docent .dc-eye{position:absolute;top:4px;width:3px;height:4px;background:#3a2c22;border-radius:50%}
+.docent .dc-eye.l{left:3px}
+.docent .dc-eye.r{right:3px}
+.docent .dc-mouth{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:7px;height:3px;border-bottom:1.5px solid #a0745a;border-radius:50%}
+.docent .dc-neck{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:7px;height:7px;background:#edcfa9;border-radius:3px}
+.docent .dc-body{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:38px;height:42px;background:#f8f2e2;border-radius:14px 14px 9px 9px;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);box-shadow:inset -4px 0 6px rgba(93,74,44,.10)}
+.docent .dc-collar{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--gold);z-index:2}
+.docent .dc-sash{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:38px;height:6px;background:var(--teal);z-index:2}
+.docent .dc-dot{position:absolute;z-index:2;border-radius:50%}
+.docent .dc-dot.d1{width:5px;height:5px;background:#c97057;left:50%;transform:translateX(-50%);top:76px}
+.docent .dc-dot.d2{width:4px;height:4px;background:#b08d3e;left:29%;top:83px}
+.docent .dc-dot.d3{width:4px;height:4px;background:#86a99b;right:29%;top:83px}
+.docent .dc-sleeve{position:absolute;top:58px;width:12px;height:16px;background:#f8f2e2;border-radius:8px 8px 10px 10px;box-shadow:inset 0 -2px 0 rgba(93,74,44,.12)}
+.docent .dc-sleeve.l{left:calc(50% - 20px)}
+.docent .dc-sleeve.r{right:calc(50% - 20px)}
+.docent.lg{transform:scale(1.25);transform-origin:bottom center}
+.docent.sm{transform:scale(.78);transform-origin:bottom center}
+.dcrow{display:flex;align-items:flex-end;gap:12px}
+.speech{position:relative;background:#fff9e9;border:1px solid var(--gold-line);border-radius:14px;padding:12px 14px;font-size:14.5px;color:var(--ink);box-shadow:var(--shadow);max-width:560px}
+.speech::before{content:"";position:absolute;left:-9px;bottom:14px;border:9px solid transparent;border-right-color:var(--gold-line)}
+.speech::after{content:"";position:absolute;left:-6px;bottom:15px;border:7px solid transparent;border-right-color:#fff9e9}
+.speech b{color:var(--brown-deep)}
+
+/* ============ 器物（宏观视图，CSS 绘制） ============ */
+.artifact{position:relative;width:min(300px,86%);aspect-ratio:2/1;margin:6px auto;transform-origin:center;transition:transform .35s ease}
+.artifact .bend-line,.artifact .crack{position:absolute;z-index:6;opacity:0;transition:opacity .3s}
+.artifact.bend1{transform:rotate(3deg)}
+.artifact.bend2{transform:rotate(7deg)}
+.artifact.bend3{transform:rotate(13deg) translateY(6px)}
+.artifact.bend1 .crack.bend-line,.artifact.bend2 .crack.bend-line,.artifact.bend3 .crack.bend-line{opacity:1}
+.artifact .crack{height:6px;width:70px;background:linear-gradient(90deg,transparent,#3a2a1c 12% 88%,transparent);clip-path:polygon(0 40%,14% 10%,30% 60%,46% 20%,64% 66%,82% 24%,100% 46%,88% 78%,70% 36%,52% 84%,34% 38%,16% 86%);filter:drop-shadow(0 0 1px #0006)}
+.artifact .frag{position:absolute;z-index:7;opacity:0;width:16px;height:7px;background:#7a5c2f;border-radius:2px;transform:rotate(30deg)}
+.artifact.bend3 .frag{animation:frag-fall 2.6s ease-in 1 forwards;opacity:1}
+.artifact.bend3 .frag.f1{left:30%;top:30%}
+.artifact.bend3 .frag.f2{left:62%;top:36%;animation-delay:.7s}
+@keyframes frag-fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(96px) rotate(300deg);opacity:0}}
+.artifact .chipline{position:absolute;z-index:6;width:14px;height:11px;background:#5a4322;clip-path:polygon(0 0,100% 0,62% 100%,40% 46%);opacity:0}
+.artifact.chip1 .chipline.c1,.artifact.chip2 .chipline.c1,.artifact.chip2 .chipline.c2,.artifact.chip3 .chipline.c1,.artifact.chip3 .chipline.c2,.artifact.chip3 .chipline.c3{opacity:1}
+.bronze{background:linear-gradient(160deg,#b98a48 0%,#a97b3f 38%,#8a5f2c 62%,#7a5226 100%)}
+.steel{background:linear-gradient(160deg,#a8a49b 0%,#8d8d93 40%,#67676d 70%,#56565c 100%)}
+.wood{background:linear-gradient(90deg,#96754a,#7d5f38 60%,#6b4f2e)}
+.goldbar{background:linear-gradient(180deg,#e0c576,#b08d3e,#8a6a2f)}
+
+/* —— 青铜戈 —— */
+.ge{width:min(280px,86%);aspect-ratio:2/1}
+.ge .shaft{position:absolute;left:19%;top:4%;width:16px;height:92%;border-radius:5px;box-shadow:inset -3px 0 0 rgba(0,0,0,.18)}
+.ge .nei{position:absolute;left:8%;top:20%;width:13%;height:13%;border-radius:2px;background:linear-gradient(160deg,#b98a48,#7a5226)}
+.ge .blade{position:absolute;left:27%;top:15%;width:62%;height:23%;background:linear-gradient(160deg,#b98a48,#8a5f2c);clip-path:polygon(2% 46%,16% 18%,70% 6%,100% 38%,100% 62%,70% 94%,16% 82%);box-shadow:inset 0 0 0 2px rgba(90,66,34,.55)}
+.ge .blade::after{content:"";position:absolute;left:6%;top:50%;width:86%;height:3px;transform:translateY(-50%);background:rgba(90,66,34,.4);border-radius:2px}
+.ge .hu{position:absolute;left:30%;top:37%;width:9%;height:45%;background:linear-gradient(180deg,#b98a48,#7a5226);clip-path:polygon(0 0,100% 8%,100% 100%,0 82%);box-shadow:inset 0 0 0 2px rgba(90,66,34,.5)}
+.ge .jue{position:absolute;left:21%;bottom:3%;width:12px;height:10px;border-radius:0 0 6px 6px;box-shadow:inset -3px 0 0 rgba(0,0,0,.2)}
+
+/* —— 青铜剑（复合） —— */
+.jian{width:min(250px,80%);aspect-ratio:8/5}
+.jian .blade{position:absolute;left:45%;top:6%;width:12%;height:60%;background:linear-gradient(180deg,#a97b3f,#6f4a20);clip-path:polygon(50% 0,100% 14%,90% 100%,10% 100%,0 14%);box-shadow:inset 0 0 0 2px rgba(90,66,34,.5)}
+.jian .ridge{position:absolute;left:48.4%;top:9.5%;width:3.2%;height:54%;background:linear-gradient(180deg,#e0c576,#b08d3e);opacity:.95;border-radius:3px;z-index:2}
+.jian .guard{position:absolute;left:40.5%;top:65%;width:19%;height:6%;border-radius:2px}
+.jian .grip{position:absolute;left:46.4%;top:70%;width:7.2%;height:15%;border-radius:3px;background:repeating-linear-gradient(90deg,#96754a 0 5px,#6b4f2e 5px 7px)}
+.jian .pom{position:absolute;left:48.2%;top:84.5%;width:3.6%;height:4.4%;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(90,66,34,.4)}
+
+/* —— 环首刀 —— */
+.huan{width:min(280px,86%);aspect-ratio:2/1}
+.huan .blade{position:absolute;left:16%;top:38%;width:62%;height:24%;background:linear-gradient(160deg,#9a978e,#5f5f66);clip-path:polygon(0 30%,22% 6%,86% 2%,100% 34%,100% 52%,78% 66%,20% 92%,0 74%);box-shadow:inset 0 0 0 2px rgba(40,40,46,.5)}
+.huan .backline{position:absolute;left:16%;top:39%;width:62%;height:24%;clip-path:polygon(0 30%,22% 6%,86% 2%,100% 34%,100% 52%,78% 66%,20% 92%,0 74%);background:linear-gradient(180deg,transparent 0 26%,rgba(255,255,255,.28) 27% 32%,transparent 33%)}
+.huan .guard{position:absolute;left:11.5%;top:42%;width:7%;height:16%;border-radius:2px}
+.huan .grip{position:absolute;left:5.5%;top:45%;width:8%;height:10%;border-radius:3px;background:repeating-linear-gradient(90deg,#96754a 0 5px,#6b4f2e 5px 7px)}
+.huan .ring{position:absolute;left:1%;top:41%;width:16%;height:18%;border-radius:50%;box-shadow:inset 0 0 0 4px #2c2c31, 0 0 0 3px #6b4f2e}
+
+/* —— 唐横刀 —— */
+.tang{width:min(300px,88%);aspect-ratio:2/1}
+.tang .blade{position:absolute;left:22%;top:36%;width:64%;height:26%;background:linear-gradient(180deg,#a8a49b,#5f5f66);clip-path:polygon(0 20%,100% 34%,100% 68%,0 84%);box-shadow:inset 0 0 0 2px rgba(40,40,46,.5)}
+.tang .ridge{position:absolute;left:22%;top:36%;width:64%;height:26%;clip-path:polygon(0 20%,100% 34%,100% 68%,0 84%);background:linear-gradient(180deg,transparent 0 38%,rgba(255,255,255,.3) 39% 44%,transparent 45%)}
+.tang .guard{position:absolute;left:16.5%;top:33%;width:6%;height:32%;border-radius:2px;box-shadow:inset 0 0 0 2px rgba(90,66,34,.35)}
+.tang .grip{position:absolute;left:9%;top:38%;width:8.5%;height:18%;border-radius:3px;background:repeating-linear-gradient(90deg,#96754a 0 5px,#6b4f2e 5px 7px)}
+.tang .pom{position:absolute;left:4.5%;top:42%;width:5%;height:10%;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(90,66,34,.4)}
+
+/* —— 突火枪 —— */
+.gun{width:min(300px,88%);aspect-ratio:2/1}
+.gun .tube{position:absolute;left:16%;top:32%;width:66%;height:30%;border-radius:14px;background:repeating-linear-gradient(90deg,#a8835a 0 26px,#8a6a45 26px 30px);box-shadow:inset 0 0 0 3px rgba(80,58,32,.55),inset 0 4px 6px rgba(255,255,255,.25)}
+.gun .tube::after{content:"";position:absolute;left:6%;top:20%;width:9%;height:60%;background:radial-gradient(ellipse at 50% 50%,#7d5f38,#5c4326);border-radius:6px;border:2px solid rgba(60,42,22,.5)}
+.gun .stock{position:absolute;left:74%;top:30%;width:16%;height:16%;background:linear-gradient(90deg,#96754a,#6b4f2e);border-radius:6px 2px 2px 6px;box-shadow:inset -3px 0 0 rgba(0,0,0,.15)}
+.gun .zhoushi{position:absolute;left:30%;top:26%;width:15%;height:40%;border-radius:50%;background:radial-gradient(circle,#b08d3e,#7a5c2f);border:3px solid #4a3419}
+.gun .huomen{position:absolute;left:34%;top:58%;width:6%;height:5%;background:#2c2320;border-radius:50%}
+.gun .fuse{position:absolute;left:30%;top:64%;width:16%;height:2px;background:#4a3419;transform:rotate(24deg)}
+.gun .spark{position:absolute;left:27%;top:56%;width:9px;height:9px;background:radial-gradient(circle,#ffd98a,#e8862e 70%);border-radius:50%;animation:flame .8s ease-in-out infinite}
+
+/* 缺陷覆盖定位（各器物通用裂纹放置点） */
+.ge .crack{left:52%;top:6%}
+.jian .crack{left:52%;top:20%;transform:rotate(18deg)}
+.huan .crack{left:52%;top:34%;transform:rotate(10deg)}
+.tang .crack{left:56%;top:32%;transform:rotate(10deg)}
+.gun .crack{left:44%;top:28%;transform:rotate(-6deg)}
+.ge .chipline.c1{left:64%;top:22%}
+.ge .chipline.c2{left:72%;top:18%}
+.ge .chipline.c3{left:80%;top:22%}
+.jian .chipline.c1{left:50%;top:14%}
+.jian .chipline.c2{left:45%;top:30%}
+.jian .chipline.c3{left:55%;top:34%}
+.huan .chipline.c1{left:56%;top:44%}
+.huan .chipline.c2{left:64%;top:38%}
+.huan .chipline.c3{left:72%;top:46%}
+.tang .chipline.c1{left:56%;top:40%}
+.tang .chipline.c2{left:66%;top:42%}
+.tang .chipline.c3{left:76%;top:44%}
+.gun .chipline.c1{left:40%;top:40%}
+.gun .chipline.c2{left:52%;top:38%}
+.gun .chipline.c3{left:62%;top:42%}
+
+/* ============ 微观晶粒视图 ============ */
+.grain-box{position:relative;width:100%;height:230px;background:linear-gradient(180deg,#e3d7ba,#d9cba8);border:2px solid var(--brown);border-radius:10px;overflow:hidden}
+.grain-box .cell{position:absolute;border:1.5px solid rgba(70,52,30,.55);background:linear-gradient(160deg,rgba(139,111,78,.85),rgba(105,80,48,.9));box-shadow:inset 0 0 0 1px rgba(255,235,200,.25);transition:none}
+.grain-box.steel .cell{background:linear-gradient(160deg,rgba(141,141,147,.8),rgba(96,96,104,.92))}
+.grain-box .g-crack{position:absolute;height:5px;background:#33241a;clip-path:polygon(0 40%,12% 12%,28% 58%,46% 22%,62% 62%,80% 26%,100% 46%,86% 78%,66% 38%,48% 82%,32% 40%,16% 84%);opacity:.85}
+.grain-cap{margin-top:8px;font-size:13.5px;color:var(--ink-soft);text-align:center}
+.grain-cap b{color:var(--brown-deep)}
+
+/* 视图切换 */
+.viewtabs{display:flex;justify-content:center;gap:10px;align-items:center;margin:10px 0}
+
+/* ============ 力学测试台 ============ */
+.tb-grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:820px){.tb-grid{grid-template-columns:1fr 1fr}}
+.tb-col{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.tb-col h4{color:var(--brown-deep);letter-spacing:1px;margin-bottom:6px;font-size:15px}
+.tb-scene{position:relative;height:190px;background:linear-gradient(180deg,#e8dcc0,#dccdaa);border:1.5px solid var(--brown);border-radius:8px;overflow:hidden}
+.tb-scene .press{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:44%;height:14px;background:linear-gradient(180deg,#7a5c2f,#5a4322);border-radius:4px;z-index:5;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tb-scene .press .ram{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:12px;height:10px;background:#4a3419}
+.tb-scene .pressbar{position:absolute;left:8%;right:8%;top:46px;height:3px;background:#c9b577}
+.tb-scene .anvil{position:absolute;bottom:10px;left:16%;right:16%;height:8px;background:#6b5a3f;border-radius:3px;z-index:4}
+.tb-scene .anvil::after{content:"";position:absolute;top:-6px;left:12%;right:12%;height:6px;background:linear-gradient(180deg,#8a7a5a,#6b5a3f);border-radius:2px}
+.tb-scene .spec-wrap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:72%;z-index:3}
+.tb-scene .spec-wrap .artifact{width:100%;margin:0;aspect-ratio:2/1}
+.tb-scene .hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:11px;color:#7a6a4a;background:rgba(255,249,233,.8);padding:1px 8px;border-radius:8px;z-index:6}
+/* 按压动画 */
+.tb-scene.go .press{animation:press-down 1.15s ease-in forwards}
+@keyframes press-down{0%{top:8px}55%{top:34%}100%{top:30%}}
+.tb-scene.go .spec-wrap{animation:spec-flex 1.15s ease-in forwards}
+@keyframes spec-flex{0%{transform:translateX(-50%)}55%{transform:translateX(-50%) scaleY(.96) translateY(2px)}100%{transform:translateX(-50%) scaleY(.97) translateY(1px)}}
+/* 冲击动画 */
+.tb-scene .weight{position:absolute;left:24%;top:6px;width:34px;height:34px;z-index:5;opacity:0;border-radius:6px;display:grid;place-items:center;background:linear-gradient(180deg,#8f8f95,#5f5f66);box-shadow:inset 0 0 0 3px #4a4a50,0 3px 5px rgba(0,0,0,.3)}
+.tb-scene .weight::before{content:"⚖";font-size:15px;color:#e8e4d8}
+.tb-scene.impact .weight{opacity:1;animation:weight-fall 1s cubic-bezier(.55,.06,.68,.19) forwards}
+@keyframes weight-fall{0%{top:6px}72%{top:52%}100%{top:50%}}
+.tb-scene .impact-flash{position:absolute;left:50%;top:54%;width:40px;height:24px;transform:translateX(-50%);background:radial-gradient(circle,#ffd98a,#e8862e 70%,transparent);opacity:0;border-radius:50%}
+.tb-scene.impact .impact-flash{animation:flash 1.5s ease .9s forwards}
+@keyframes flash{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
+.tb-res{font-size:14px;color:var(--brown-deep);margin-top:8px;min-height:22px}
+.tb-res .ok{color:var(--teal);font-weight:700}
+.tb-res .bad{color:var(--red);font-weight:700}
+
+/* ============ 雷达图（纯 CSS 绘制） ============ */
+.radar-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}
+.radar{position:relative;width:min(330px,88%);aspect-ratio:1/1}
+.radar .poly{position:absolute;inset:0;clip-path:polygon(0 0,0 0,0 0,0 0);pointer-events:none}
+.radar .ring{background:rgba(107,91,63,.08)}
+.radar .ring.out{background:rgba(107,91,63,.16)}
+.radar .ringline{position:absolute;inset:0;pointer-events:none}
+.radar .axis{position:absolute;left:50%;top:50%;width:1.5px;height:50%;background:rgba(93,74,44,.5);transform-origin:top center}
+.radar .lab{position:absolute;font-size:12.5px;color:var(--brown-deep);font-weight:700;letter-spacing:1px}
+.radar .val{position:absolute;font-size:11px;color:var(--ink-soft);background:rgba(248,242,227,.9);padding:0 4px;border-radius:8px;border:1px solid var(--line-soft)}
+.radar .datap{position:absolute;inset:0;clip-path:polygon(0 0,0 0,0 0,0 0)}
+.radar-legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13.5px}
+.radar-legend .k{display:inline-flex;align-items:center;gap:6px}
+.radar-legend .sw{width:14px;height:14px;border-radius:3px}
+
+/* ============ 结论区 ============ */
+.concl{background:var(--paper2);border-left:5px solid var(--teal);border-radius:8px;padding:14px 16px;font-size:15px;color:var(--ink);margin-top:14px}
+.concl b{color:var(--teal)}
+.think{background:var(--paper);border:1.5px dashed var(--gold-line);border-radius:8px;padding:12px 14px;font-size:14.5px;margin-top:12px}
+.think .q{color:var(--gold);font-weight:700;letter-spacing:1px}
+
+/* ============ 日志面板 ============ */
+.log-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.log-tools .btn.on{background:var(--teal);color:#f2f7f2;border-color:var(--teal)}
+.log-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:10px;position:relative}
+.log-card .l-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.log-card .l-era{background:var(--brown-deep);color:#f5ead2;padding:2px 10px;border-radius:12px;font-size:13px}
+.log-card .l-params{font-size:13.5px;color:var(--ink-soft);margin:6px 0;line-height:1.7}
+.log-card .l-metrics{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.log-card .m{background:var(--bg2);border-radius:10px;padding:2px 10px}
+.log-card .m b{color:var(--brown-deep)}
+.log-card .l-star{position:absolute;top:12px;right:12px;width:44px;height:44px;font-size:22px;color:var(--line);border-radius:50%;display:grid;place-items:center}
+.log-card .l-star.on{color:var(--gold)}
+.log-card .l-cmp{margin-right:44px;display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.log-card .l-cmp input{width:18px;height:18px;accent-color:var(--teal)}
+.log-card .l-defect{font-size:13px;color:var(--red);margin-top:4px}
+.empty-tip{text-align:center;color:var(--ink-soft);padding:30px 10px;font-size:15px}
+
+/* ============ 里程碑页 ============ */
+.mile-banner{background:linear-gradient(180deg,var(--paper),var(--bg2));border:1px solid var(--gold-line);border-radius:12px;padding:18px;text-align:center;margin-bottom:18px}
+.mile-banner h2{color:var(--brown-deep);letter-spacing:4px;font-size:clamp(20px,4vw,28px)}
+.mile-banner p{color:var(--ink-soft);margin-top:6px;font-size:15px}
+.mile-list{display:grid;gap:2px}
+.mile-row{display:grid;grid-template-columns:86px 22px 1fr;gap:10px;position:relative;padding:8px 0}
+.mile-row .t{text-align:right;color:var(--ink-soft);font-size:13.5px;padding-top:4px}
+.mile-row .axis{position:relative;display:flex;justify-content:center}
+.mile-row .axis::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--gold-line)}
+.mile-row .dot{width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid var(--paper);position:relative;z-index:1;margin-top:6px;box-shadow:0 0 0 1.5px var(--gold)}
+.mile-row.lock .dot{background:var(--line);box-shadow:0 0 0 1.5px var(--line)}
+.mile-row .card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+.mile-row .card h3{color:var(--brown-deep);letter-spacing:1px;font-size:16px}
+.mile-row .card .yr{color:var(--gold);font-size:13px;margin-left:8px}
+.mile-row .card ul{margin:6px 0 4px 18px;font-size:14px;color:var(--ink);line-height:1.8}
+.mile-row .card ul li::marker{color:var(--gold)}
+.mile-row .card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* ============ 弹窗 ============ */
+.modal-mask{position:fixed;inset:0;background:rgba(53,42,26,.55);z-index:80;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px)}
+.modal-mask.on{display:flex;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{background:var(--paper);border:1px solid var(--gold-line);border-radius:14px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 12px 40px rgba(45,34,18,.4);position:relative;animation:popin .25s ease}
+@keyframes popin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.modal.wide{max-width:840px}
+.modal .m-close{position:sticky;top:0;float:right;width:44px;height:44px;font-size:22px;color:var(--ink-soft);border-radius:50%;z-index:5}
+.modal .m-close:hover{background:var(--bg2);color:var(--red)}
+.modal h2{color:var(--brown-deep);letter-spacing:3px;font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.modal h3{color:var(--teal);margin:12px 0 6px;letter-spacing:1px;font-size:16px}
+.modal .era-kicker{font-size:13px;color:var(--gold);letter-spacing:2px}
+.know-tip{background:var(--paper2);border:1px dashed var(--gold-line);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+.know-tip b{color:var(--brown-deep)}
+.readmore{margin-top:12px}
+.readmore .rm-btn{display:inline-flex;align-items:center;gap:4px;color:var(--teal);font-weight:700;font-size:14px;min-height:44px;padding:0 6px;letter-spacing:1px}
+.readmore .rm-body{background:var(--paper2);border-radius:8px;padding:12px 14px;font-size:14.5px;color:var(--ink-soft);line-height:1.85;margin-top:6px}
+/* 复盘 */
+.rev-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.rev-item h4{color:var(--red);font-size:14.5px;margin-bottom:4px;letter-spacing:1px}
+.rev-item.ok h4{color:var(--teal)}
+.rev-item p{font-size:14px;color:var(--ink);line-height:1.7}
+.rev-item .fix{font-size:13.5px;color:var(--teal);margin-top:4px}
+/* 答题 */
+.quiz-q{font-size:16.5px;font-weight:700;color:var(--brown-deep);margin:10px 0 12px;letter-spacing:.5px}
+.quiz-opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:15px;transition:all .15s;min-height:46px}
+.quiz-opt:hover{border-color:var(--gold);background:var(--bg2)}
+.quiz-opt.right{border-color:var(--teal);background:#e2efe9;color:#24483f}
+.quiz-opt.wrong{border-color:var(--red);background:#f6e2dc;color:#7a2c1e}
+.quiz-opt .pre{font-weight:700;color:var(--brown-deep);margin-right:6px}
+.quiz-fb{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14.5px;line-height:1.7}
+.quiz-fb.good{background:#e2efe9;color:#24483f}
+.quiz-fb.bad{background:#f6e2dc;color:#7a2c1e}
+.quiz-prog{font-size:13px;color:var(--ink-soft);letter-spacing:1px;margin-bottom:4px}
+
+/* ============ 锻造进度遮罩 ============ */
+.forge-mask{position:fixed;inset:0;background:rgba(40,30,16,.88);z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;color:#f5ead2}
+.forge-mask.on{display:flex}
+.forge-heat{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ff8f3f,#c96a2c 55%,#7a3c14);box-shadow:0 0 60px rgba(255,143,63,.55),inset 0 0 0 8px #4a2a10;animation:forge-pulse 1.4s ease-in-out infinite}
+@keyframes forge-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.forge-mask .ft{font-size:17px;letter-spacing:3px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.forge-bar{width:min(300px,70%);height:8px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.forge-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e0c576,#ff9f4f);border-radius:6px;animation:fillbar 2.2s ease forwards}
+@keyframes fillbar{0%{width:0}100%{width:100%}}
+
+/* ============ Toast ============ */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--brown-deep);color:#f5ead2;padding:10px 20px;border-radius:22px;font-size:14.5px;z-index:99;opacity:0;pointer-events:none;transition:all .3s;max-width:88%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 页脚 ============ */
+footer{max-width:1080px;margin:0 auto;padding:18px 14px 30px;border-top:1px solid var(--line-soft);color:var(--ink-soft);font-size:13px;text-align:center;line-height:1.9}
+
+/* ============ 低动效 ============ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  .forge-mask .forge-heat,.hero .ember,.hero .furnace{animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="seal">匠作</span><span>冶铁工坊 · 冶金技术演化实验室</span></div>
+    <nav class="nav" aria-label="主导航">
+      <button id="nav-home">首页</button>
+      <button id="nav-intro">简介</button>
+      <button id="nav-forge">工坊</button>
+      <button id="nav-log">锻造日志</button>
+      <button id="nav-mile">里程碑</button>
+      <button id="nav-restart" class="danger">重新开始</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ 首页 ============ -->
+  <section class="view on" id="view-home">
+    <div class="hero">
+      <div class="furnace"><span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span></div>
+      <h1>古代冶金锻造互动模拟器</h1>
+      <p class="sub">沿商周青铜 → 春秋战国复合青铜 → 秦汉铁器 → 隋唐百炼钢 → 宋元火器雏形的历史长河，亲手设定配比与工艺，锻造器物、观察晶粒、对照测试，看懂一门材料科学的演化史。</p>
+      <div class="steps"><span>🏺 商周 · 青铜戈</span><span>🗡 春秋战国 · 复合青铜剑</span><span>⚔ 秦汉 · 环首刀</span><span>🗡 隋唐 · 唐横刀</span><span>🧨 宋元 · 突火枪</span></div>
+      <div class="hero-cta">
+        <button class="btn primary" id="home-start">进入工坊</button>
+        <button class="btn ghost" id="home-intro">先看项目简介</button>
+      </div>
+      <div class="dcrow" id="home-docent"></div>
+    </div>
+  </section>
+
+  <!-- ============ 简介页 ============ -->
+  <section class="view" id="view-intro">
+    <div class="panel double" style="margin-top:6px">
+      <div class="p-title">项目简介</div>
+      <p class="muted" style="margin-bottom:14px">这不是一场打斗游戏，而是一座以古风工坊为外壳、材料科学虚拟实验室为内核的"试错式"科普模拟器。你将以历史工匠的身份，亲手验证古人是如何一点点搞懂"合金、锻造与热处理"的。</p>
+      <div class="intro-grid">
+        <div class="iv-card panel" style="box-shadow:none">
+          <h3><span class="num">1</span>沿时间轴解锁五个时代</h3>
+          <p class="muted">商周青铜 → 春秋战国复合青铜 → 秦汉铁器 → 隋唐百炼钢 → 宋元火器雏形。每个时代进入工坊前，先读一张史料科普卡，再动手操作。</p>
+        </div>
+        <div class="iv-card panel" style="box-shadow:none">
+          <h3><span class="num">2</span>用可视化标尺设定工艺参数</h3>
+          <p class="muted">合金配比（锡/碳含量）、锻打次数、淬火时机三项标尺，全部可拖可触；还内置预设实验方案库与"单一变量实验"开关，像真正的科研一样控制变量。已被时代锁定的工艺会灰化禁用——商周还没有淬火。</p>
+        </div>
+        <div class="iv-card panel" style="box-shadow:none">
+          <h3><span class="num">3</span>宏观器物 × 微观晶粒双视图</h3>
+          <p class="muted">成品可在"器物全貌"与"金属晶粒"两视图间一键切换：参数合格，晶粒细密均匀；参数失误，晶粒粗大杂乱，器物弯折开裂——用眼睛看懂"微观结构决定宏观性能"。</p>
+        </div>
+        <div class="iv-card panel" style="box-shadow:none">
+          <h3><span class="num">4</span>力学对照测试与科学复盘</h3>
+          <p class="muted">把你的样品与古人标准工艺样品并排上测试台：抗弯折、重物冲击两项实验，输出硬度 / 韧性 / 强度 / 延展性雷达图，自动生成实验结论与开放性思考题。答对时代问答即可解锁下一时代。</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel sect-gap">
+      <div class="p-title">你会接触到的材料科学知识</div>
+      <div class="know-grid">
+        <div class="know-card"><h4>⚱ 合金</h4><p>纯金属往往软而单一，按比例熔入其它元素（青铜的锡、钢的碳）能改变硬度与韧性——但"越加越硬"必有代价：锡或碳过多，材料会变脆。</p></div>
+        <div class="know-card"><h4>🔥 锻造与热处理</h4><p>反复锻打把粗大的铸态晶粒打碎、细化并排出杂质；淬火让钢从高温急冷形成更硬的微观组织，但时机过激会留下内应力裂纹。</p></div>
+        <div class="know-card"><h4>🔬 微观晶粒</h4><p>金属由无数晶粒构成，晶界像砖缝一样"锁住"滑移。晶粒越细密，强度与韧性越好；晶粒粗大则应力集中，一击即裂。</p></div>
+      </div>
+    </div>
+    <div class="note-box sect-gap">教学说明：本项目为面向科普的简化教学模型，仅提炼历史工艺的核心原理，并不完全复刻真实冶金的全部细节（如具体配方、炉温、火色判断等）。所有历史年代与工艺信息以通行史料为据，供学习参考。</div>
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn primary" id="intro-start">进入工坊</button>
+    </div>
+  </section>
+
+  <!-- ============ 工坊页 ============ -->
+  <section class="view" id="view-forge">
+    <!-- 时间轴选择器 -->
+    <div class="stepper" id="era-stepper" role="tablist" aria-label="历史时代"></div>
+
+    <!-- ① 操作台 -->
+    <div id="forge-console">
+      <div class="panel double">
+        <div class="p-title" id="era-head">商周青铜时代 · 青铜戈</div>
+        <p class="muted" id="era-metal" style="margin-bottom:8px"></p>
+
+        <div class="toggle-row">
+          <div class="seg" role="group" aria-label="难度档位">
+            <button id="dif-basic" class="on" data-dif="basic">入门档</button>
+            <button id="dif-expert" data-dif="expert">探究档</button>
+          </div>
+          <label class="switch" title="开启后仅允许修改一项参数，其余两项锁定为古人标准值">
+            <input type="checkbox" id="sv-toggle">
+            <span class="bar"></span><span>单一变量实验</span>
+          </label>
+          <button class="btn small teal" id="btn-std">一键加载古人标准参数</button>
+        </div>
+        <div class="sv-options hidden" id="sv-options">
+          <span style="font-size:13px;color:var(--ink-soft);align-self:center">本次实验只改变：</span>
+          <button class="opt on" data-sv="alloy">合金配比</button>
+          <button class="opt" data-sv="forge">锻打次数</button>
+          <button class="opt" data-sv="quench">淬火时机</button>
+        </div>
+
+        <div class="forge-layout">
+          <div>
+            <!-- 参数一 -->
+            <div class="param-card">
+              <div class="param-head">
+                <span class="ic">⚗</span><b id="lbl-alloy">合金配比 · 锡含量</b>
+                <span class="val" id="v-alloy">—</span>
+              </div>
+              <div class="scale">
+                <div class="zone" id="oz-alloy"></div>
+                <input type="range" id="s-alloy" min="0" max="100" step="1" value="50" aria-label="合金配比">
+                <div class="bubble" id="bub-alloy"></div>
+                <div class="scale-labels"><span id="lab-alloy-l">低 · 软韧</span><span id="lab-alloy-c">适宜</span><span id="lab-alloy-r">高 · 硬脆</span></div>
+              </div>
+              <div class="scale-tip" id="tip-alloy"></div>
+            </div>
+            <!-- 参数二 -->
+            <div class="param-card">
+              <div class="param-head">
+                <span class="ic">🔨</span><b>锻打次数</b>
+                <span class="val" id="v-forge">—</span>
+              </div>
+              <div class="scale">
+                <div class="zone" id="oz-forge"></div>
+                <input type="range" id="s-forge" min="0" max="100" step="1" value="50" aria-label="锻打次数">
+                <div class="bubble" id="bub-forge"></div>
+                <div class="scale-labels"><span id="lab-forge-l">少 · 组织疏松</span><span id="lab-forge-c">充足 · 晶粒细</span><span id="lab-forge-r">多</span></div>
+              </div>
+              <div class="scale-tip" id="tip-forge"></div>
+            </div>
+            <!-- 参数三 -->
+            <div class="param-card">
+              <div class="param-head">
+                <span class="ic">💧</span><b>淬火时机</b>
+                <span class="val" id="v-quench">—</span>
+                <span class="lock-tag hidden" id="lock-quench">🔒 本时代尚未发明淬火工艺</span>
+              </div>
+              <div class="scale">
+                <div class="zone" id="oz-quench"></div>
+                <input type="range" id="s-quench" min="0" max="100" step="1" value="50" aria-label="淬火时机" disabled>
+                <div class="bubble" id="bub-quench"></div>
+                <div class="scale-labels"><span id="lab-quench-l">不淬 · 软韧</span><span id="lab-quench-c">适宜</span><span id="lab-quench-r">过激 · 崩刃</span></div>
+              </div>
+              <div class="scale-tip" id="tip-quench"></div>
+            </div>
+            <button class="btn primary" id="btn-forge-start" style="width:100%">🔥 开始锻造</button>
+          </div>
+          <div>
+            <div class="panel" style="box-shadow:none;padding:14px">
+              <div class="p-title" style="font-size:15px">预设实验方案库</div>
+              <p class="muted" style="font-size:13px;margin-bottom:10px">内置经典单一变量对照实验，一键载入即可开展标准科学探究。</p>
+              <div class="preset-list" id="preset-list"></div>
+            </div>
+            <div class="note-box" style="margin-top:12px;font-size:13px" id="era-note"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② 成品检视 -->
+    <div id="forge-result" class="hidden">
+      <div class="panel double">
+        <div class="p-title">成品检视 · <span id="res-title">青铜戈</span></div>
+        <div class="viewtabs">
+          <div class="seg" role="group" aria-label="视图切换">
+            <button class="on" id="seg-macro">宏观视图</button>
+            <button id="seg-micro">微观晶粒</button>
+          </div>
+          <button class="btn small teal" id="btn-view-toggle">⇄ 切换视图</button>
+        </div>
+        <div id="view-macro" style="min-height:190px">
+          <div class="artifact" id="macro-box"></div>
+          <p class="grain-cap" id="macro-cap"></p>
+        </div>
+        <div id="view-micro" class="hidden">
+          <div class="grain-box" id="micro-box"></div>
+          <p class="grain-cap" id="grain-cap"></p>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+          <button class="btn primary" id="btn-to-test">前往力学测试台</button>
+          <button class="btn ghost" id="btn-reforge">返回重锻</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ 力学测试台 -->
+    <div id="forge-test" class="hidden">
+      <div class="panel double">
+        <div class="p-title">力学测试实验台 · <span id="test-title">青铜戈 对照实验</span></div>
+        <div class="tb-grid">
+          <div class="tb-col">
+            <h4>玩家样品 <span id="tag-player"></span></h4>
+            <div class="tb-scene" id="scene-player">
+              <div class="press"><span class="ram"></span></div>
+              <div class="pressbar"></div>
+              <div class="spec-wrap" id="spec-player"></div>
+              <div class="anvil"></div>
+              <div class="weight"></div><div class="impact-flash"></div>
+              <div class="hint">抗弯折测试</div>
+            </div>
+            <div class="tb-res" id="cap-player"></div>
+          </div>
+          <div class="tb-col">
+            <h4>标准工艺样品</h4>
+            <div class="tb-scene" id="scene-std">
+              <div class="press"><span class="ram"></span></div>
+              <div class="pressbar"></div>
+              <div class="spec-wrap" id="spec-std"></div>
+              <div class="anvil"></div>
+              <div class="weight"></div><div class="impact-flash"></div>
+              <div class="hint">抗弯折测试</div>
+            </div>
+            <div class="tb-res" id="cap-std"></div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:14px">
+          <button class="btn primary" id="btn-run-test">开始力学对照测试</button>
+        </div>
+        <div id="test-out" class="hidden">
+          <div class="radar-wrap">
+            <div class="radar" id="radar-box"></div>
+            <div class="radar-legend" id="radar-legend"></div>
+            <p class="muted" style="font-size:12.5px">四项力学指标均为 0–100 相对分（教学简化模型，用于对比工艺优劣）</p>
+          </div>
+          <div class="concl" id="concl-box"></div>
+          <div class="think" id="think-box"></div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+            <button class="btn primary" id="btn-quiz">开始时代问答</button>
+            <button class="btn ghost" id="btn-to-log">查看锻造日志</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 日志页 ============ -->
+  <section class="view" id="view-log">
+    <div class="panel double">
+      <div class="p-title">锻造实验日志</div>
+      <p class="muted" style="margin-bottom:12px">每一次锻造自动留档；可勾选两组记录横向对比，也可收藏典型失败案例建立专属错题库。</p>
+      <div class="log-tools">
+        <button class="btn small teal" id="btn-export">📄 导出实验报告（纯文本）</button>
+        <button class="btn small ghost" id="btn-favonly">⭐ 只看收藏</button>
+        <button class="btn small primary" id="btn-compare" disabled>↔ 对比所选两组记录</button>
+      </div>
+      <div id="compare-hint" class="muted" style="font-size:13px;margin-bottom:10px">提示：勾选任意两组已测试记录后点击"对比所选两组记录"。</div>
+      <div id="log-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ 里程碑页 ============ -->
+  <section class="view" id="view-milestone">
+    <div class="mile-banner" id="mile-banner"></div>
+    <div class="panel">
+      <div class="p-title">冶金技术演化总览</div>
+      <p class="muted" style="margin-bottom:10px">点击时间轴上任意时代的"跳转工坊"，可直接进入该时代操作台快速演示复盘（通关后全部开放）。</p>
+      <div class="mile-list" id="mile-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  古代冶金锻造互动模拟器 · 材料科学试错科普（教学简化模型）<br>
+  史料依据：《考工记》"六齐"、越王勾践剑研究、汉代炒钢/百炼钢工艺、唐代横刀与折叠锻打、南宋突火枪及元代铜铳等通行公开史料
+</footer>
+
+<!-- ============ 时代科普卡片 ============ -->
+<div class="modal-mask" id="modal-era">
+  <div class="modal">
+    <button class="m-close" data-close="modal-era" aria-label="关闭">✕</button>
+    <div id="era-card-body"></div>
+  </div>
+</div>
+
+<!-- ============ 复盘弹窗 ============ -->
+<div class="modal-mask" id="modal-review">
+  <div class="modal">
+    <button class="m-close" data-close="modal-review" aria-label="关闭">✕</button>
+    <div id="review-body"></div>
+  </div>
+</div>
+
+<!-- ============ 问答弹窗 ============ -->
+<div class="modal-mask" id="modal-quiz">
+  <div class="modal">
+    <button class="m-close" data-close="modal-quiz" aria-label="关闭">✕</button>
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<!-- ============ 日志对比弹窗 ============ -->
+<div class="modal-mask" id="modal-compare">
+  <div class="modal wide">
+    <button class="m-close" data-close="modal-compare" aria-label="关闭">✕</button>
+    <h2>↔ 锻造记录横向对比</h2>
+    <div id="compare-body"></div>
+  </div>
+</div>
+
+<!-- ============ 通关完成弹窗 ============ -->
+<div class="modal-mask" id="modal-complete">
+  <div class="modal" style="text-align:center">
+    <h2 style="justify-content:center">🏮 五时代全部通关</h2>
+    <div id="complete-body"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+      <button class="btn primary" id="btn-to-mile">查看里程碑总览</button>
+      <button class="btn ghost" id="btn-complete-restart">重新开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 确认重开 ============ -->
+<div class="modal-mask" id="modal-confirm">
+  <div class="modal" style="max-width:420px;text-align:center">
+    <h2 style="justify-content:center">重新开始</h2>
+    <p class="muted" style="margin:8px 0 16px">将清空当前解锁进度与全部锻造日志，回到商周时代重新开始。</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn danger" id="btn-confirm-reset">确认重置</button>
+      <button class="btn ghost" data-close="modal-confirm">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 锻造进度遮罩 -->
+<div class="forge-mask" id="forge-overlay">
+  <div class="forge-heat"></div>
+  <div class="ft">熔炼 · 锻打 · 淬火中……</div>
+  <div class="forge-bar"><i></i></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   数据层与材料科学模拟引擎
+   ============================================================ */
+function $(s,c){return (c||document).querySelector(s)}
+function $$(s,c){return Array.from((c||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function fmt(v,d){var p=Math.pow(10,d);return (Math.round(v*p)/p).toFixed(d)}
+
+/* ============ 时代数据 ============ */
+var ERAS=[
+{
+ id:0,key:'ge',name:'商周',eraName:'商周青铜时代',artifact:'青铜戈',years:'约前1600—前771年',
+ metal:'青铜（铜锡合金）· 泥范铸造',
+ alloyLabel:'锡含量',alloyUnit:'%',alloyMin:5,alloyMax:30,aStd:15,aOpt:[13,20],aStep:1,
+ forgeMax:8,fStd:3,fOpt:[2,5],quench:false,qStd:60,qOpt:[50,70],
+ intro:'商周时期，青铜（铜锡合金）是礼器与兵器的核心材料，主流成型工艺是"泥范铸造"：把铜、锡按配比熔成合金液，浇入陶范一次铸成。青铜戈是车战时代的主战兵器，可钩、可啄、可推压。当时工匠对"锡加得越多越硬、再多就脆"已有朴素经验，兵器配比多落在经验区间内。',
+ long:'二里头遗址已出土中国最早的青铜兵器，距今约3800年。商代中晚期铸造技术高度成熟：陶范分铸、浑铸并用，大型重器动辄用铜数百公斤，需数百工匠协作。成书于战国的《考工记》系统记录了青铜"六齐"配比——"六分其金而锡居一，谓之钟鼎之齐"——说明当时已明确"合金配比决定性能"。青铜戈为装柄钩啄兵器，属典型车战装备，随步兵时代到来逐步让位于矛、戟。',
+ tip:'冷知识：出土的商代铜戈中，部分刃口含锡量高于器身——古人已隐约在用"不同部位不同配比"的思路强化兵刃。',
+ mile:'泥范铸造体系 · 铜锡配比（"六齐"） · 青铜礼器与兵器体系'
+},
+{
+ id:1,key:'jian',name:'春秋战国',eraName:'春秋战国 · 复合青铜剑',artifact:'复合青铜剑',years:'约前770—前221年',
+ metal:'青铜复合铸造（剑脊低锡 · 剑刃高锡）',
+ alloyLabel:'锡含量',alloyUnit:'%',alloyMin:8,alloyMax:25,aStd:18,aOpt:[16,20],aStep:1,
+ forgeMax:12,fStd:6,fOpt:[4,8],quench:false,qStd:60,qOpt:[50,70],
+ intro:'春秋晚期至战国，铸剑技术迎来高峰。工匠发明"复合剑"：剑脊用低锡青铜（韧性好、不易折），剑刃用高锡青铜（硬度高、可开刃），通过复合铸造使一剑刚柔并济。越王勾践剑即此类工艺的巅峰代表。',
+ long:'复合剑又称"两色剑"：剑脊与剑刃青铜配比不同，截面可见明显色差，脊、刃或分铸复合、或一次铸成。1965年湖北江陵望山一号楚墓出土的越王勾践剑，剑身满布菱形暗格纹，出土时近于无锈——学者认为其表面经特殊处理（含硫化铜等），加之密封棺椁隔绝氧气才得以千年不锈。此期长剑取代短剑成为主流，重心、配重设计日趋成熟。',
+ tip:'冷知识：复合剑的剑脊与剑刃是两种"配方"——脊软而韧、刃硬而利，堪称古代"梯度材料"的雏形。',
+ mile:'复合剑（脊韧刃硬） · 铸剑高峰 · 表面处理萌芽'
+},
+{
+ id:2,key:'huan',name:'秦汉',eraName:'秦汉铁器时代',artifact:'环首刀',years:'前221—220年',
+ metal:'锻钢（炒钢 / 百炼钢）· 含碳适中',
+ alloyLabel:'含碳量',alloyUnit:'%',alloyMin:0.2,alloyMax:1.8,aStd:0.7,aOpt:[0.55,0.85],aStep:0.05,
+ forgeMax:30,fStd:15,fOpt:[12,20],quench:true,qStd:60,qOpt:[50,70],
+ intro:'战国铁器普及，秦汉进入铁器时代。汉代已掌握炒钢、百炼钢与淬火技术：把生铁炒炼脱碳成钢，反复折叠锻打排出杂质、细化晶粒，再加热快速入水冷却以提升硬度。环首刀是骑兵主战直刀，刀背厚实、单面开刃、刀首有环。淬火工艺在本时代解锁。',
+ long:'西汉初冶铁官营，全国设铁官数十处，冶铁技术链完整：高炉炼生铁 → 炒钢脱碳 → 百炼折叠锻打 → 淬火。满城汉墓出土的环首刀已带局部淬火痕迹。淬火能使钢显著变硬，但时机不当（加热不足或过激、冷却过急）会产生裂纹变脆——这正是现代热处理原理的先声。',
+ tip:'冷知识：汉代环首刀刀环上常系皮质绦带，既可挂于马鞍也可防止脱手；"环首"从此成为中国刀剑的经典符号，延续上千年。',
+ mile:'炒钢 / 百炼钢 · 淬火工艺 · 铁器全面取代青铜'
+},
+{
+ id:3,key:'tang',name:'隋唐',eraName:'隋唐 · 百炼钢时代',artifact:'唐横刀',years:'581—907年',
+ metal:'百炼钢（折叠锻打）· 刃脊梯度硬化',
+ alloyLabel:'含碳量',alloyUnit:'%',alloyMin:0.2,alloyMax:1.8,aStd:0.8,aOpt:[0.6,0.9],aStep:0.05,
+ forgeMax:80,fStd:45,fOpt:[35,60],quench:true,qStd:65,qOpt:[55,75],
+ intro:'唐横刀是"百炼钢"工艺的代表：把高碳钢与低碳钢反复折叠锻打数十次（称"百炼"），使夹杂物被拉薄分散、晶粒细化、层状组织致密；再行局部淬火——刃口淬硬、刀脊留韧。刀身平直、单刃厚脊，兼具锋利与坚韧。',
+ long:'"百炼"得名于多次折叠锻打：加热、锻打、折叠，再加热、再锻打，每次折叠都把内部夹杂物拉薄分散、把晶粒打碎细化。隋唐已能大批量制造优质刀剑。淬火环节匠人凭火色判断温度，水淬、油淬并用，并发展出"局部淬火"——只淬刃部、脊部保持韧性，与现代"梯度硬化"思路相通。',
+ tip:'冷知识：唐代刀剑折叠锻打可达上百层，横截面形成细密花纹，这是后世"花纹钢"的先声。',
+ mile:'百炼折叠锻打成熟 · 刃脊梯度硬化 · 标准化军刀'
+},
+{
+ id:4,key:'gun',name:'宋元',eraName:'宋元 · 火器雏形',artifact:'突火枪',years:'960—1368年',
+ metal:'铁管（含碳适中）· 管状发射器材料',
+ alloyLabel:'含碳量',alloyUnit:'%',alloyMin:0.2,alloyMax:1.8,aStd:0.9,aOpt:[0.7,1.1],aStep:0.05,
+ forgeMax:40,fStd:20,fOpt:[15,28],quench:true,qStd:70,qOpt:[60,80],
+ intro:'南宋开庆元年（1259年），寿春府造"突火枪"：以巨竹为筒，内装火药与铁砂，点火后喷射火焰铁砂伤人，是世界上最早的管形射击火器之一。宋元时期火器从抛掷、喷火走向管形射击，管壁材料逐步金属化，对强度、耐压与加工质量提出全新要求。',
+ long:'火药在宋初已用于军事（火箭、火球、火蒺藜等），突火枪首次将火药装入管中定向喷射。"以巨竹为筒"说明最初用竹木，后发展为金属火铳——元代已出现青铜火铳（现存最早纪年火铳之一为元至顺三年铜铳）。管壁需承受火药燃气的高温高压，材料既要有强度又要抗冲击，这标志着冶金从"冷兵器材料"向"耐压耐热材料"演进。',
+ tip:'冷知识：现存最早有纪年的金属火铳是元代至顺三年（1332年）铜铳，距今近700年，是"火炮"家族的老祖宗。',
+ mile:'火药武器化 · 管形火器 · 耐压耐热材料需求'
+}
+];
+
+/* ============ 预设实验方案库（每时代 3 套经典对照） ============ */
+var PRESETS=[
+[
+ {tag:true,name:'古人标准参数 · 铸造铜戈',note:'锡 15% · 锻打 3 次（校正）',p:{alloy:15,forging:3}},
+ {name:'对照A · 高锡脆刃实验',note:'锡 25% —— 更硬但更脆',p:{alloy:25,forging:3}},
+ {name:'对照B · 低锡软刃实验',note:'锡 8% —— 韧性好但偏软',p:{alloy:8,forging:3}}
+],
+[
+ {tag:true,name:'古人标准参数 · 复合剑',note:'刃锡 18% · 锻打 6 次',p:{alloy:18,forging:6}},
+ {name:'对照A · 锡量过高实验',note:'锡 23% —— 刃口易崩',p:{alloy:23,forging:6}},
+ {name:'对照B · 锻打不足实验',note:'锡 18% 仅锻 2 次 —— 组织疏松',p:{alloy:18,forging:2}}
+],
+[
+ {tag:true,name:'古人标准参数 · 环首刀',note:'碳 0.7% · 锻打 15 次 · 淬火 60',p:{alloy:0.7,forging:15,quench:60}},
+ {name:'对照A · 高碳脆裂实验',note:'碳 1.4% —— 硬而脆',p:{alloy:1.4,forging:15,quench:60}},
+ {name:'对照B · 不淬火实验',note:'碳 0.7% · 锻打 15 次 · 不淬火',p:{alloy:0.7,forging:15,quench:0}}
+],
+[
+ {tag:true,name:'古人标准参数 · 百炼唐刀',note:'碳 0.8% · 锻打 45 次 · 淬火 65',p:{alloy:0.8,forging:45,quench:65}},
+ {name:'对照A · 锻打不足实验',note:'碳 0.8% 仅锻 10 次 —— 粗晶',p:{alloy:0.8,forging:10,quench:65}},
+ {name:'对照B · 淬火过激实验',note:'碳 0.8% · 锻打 45 次 · 淬火 95',p:{alloy:0.8,forging:45,quench:95}}
+],
+[
+ {tag:true,name:'古人标准参数 · 铁火铳管',note:'碳 0.9% · 锻打 20 次 · 淬火 70',p:{alloy:0.9,forging:20,quench:70}},
+ {name:'对照A · 含碳过高实验',note:'碳 1.6% —— 管壁脆裂风险',p:{alloy:1.6,forging:20,quench:70}},
+ {name:'对照B · 锻打不足实验',note:'碳 0.9% 仅锻 6 次 —— 管壁疏松',p:{alloy:0.9,forging:6,quench:70}}
+]
+];
+
+/* ============ 时代问答（每时代 3 题，共 15 题） ============ */
+var QUIZ=[
+[
+ {q:'青铜是指哪两种主要金属的合金？',opts:['铜与锡','铁与碳','铜与锌','铅与银'],a:0,exp:'青铜是铜与锡（有时加铅）的合金。锡的加入让纯铜变硬，适合铸造兵器与礼器；《考工记》"六齐"正是对这种配比的系统总结。'},
+ {q:'商周青铜器最主要的成型工艺是？',opts:['泥范铸造','反复锻打','焊接拼装','模锻成型'],a:0,exp:'商周以"泥范铸造"为主：先制陶范，将熔好的铜锡合金液浇入范腔，冷却后打范取器。锻打技术到铁器时代才成为主流。'},
+ {q:'青铜中锡含量过高，器物最容易出现什么问题？',opts:['变软易弯','变脆易断','变得很轻','完全不变'],a:1,exp:'锡含量越高青铜越硬，但超出适宜区间后脆性大增，晶粒间脆性相增多，受冲击易崩断——"越硬越脆"是合金配比的第一课。'}
+],
+[
+ {q:'复合青铜剑"剑脊用低锡、剑刃用高锡"的目的在于？',opts:['美观好看','脊韧刃硬、刚柔并济','减轻剑重','方便铸造'],a:1,exp:'剑脊低锡韧性好不易折，剑刃高锡硬度高可开刃。把两种"配方"复合到一把剑上，正是古代"梯度材料"思想的体现。'},
+ {q:'越王勾践剑出土时近于无锈，重要原因之一是？',opts:['表面经特殊处理且密封隔绝氧气','用纯金铸造','埋于干燥沙漠','每战之后必涂油'],a:0,exp:'研究表明勾践剑表面存在特殊处理（含硫化铜等），且剑存放于密封棺椁中隔绝氧气，才得以千年不易锈蚀。'},
+ {q:'关于复合剑剑脊与剑刃的锡含量，正确的是？',opts:['脊低刃高','脊高刃低','两者相同','与锡无关'],a:0,exp:'剑脊含锡较低→韧性好；剑刃含锡较高→硬度高。这把"刚柔并济"落实到了同一把剑的不同部位。'}
+],
+[
+ {q:'生铁、钢、熟铁的本质区别在于？',opts:['含碳量不同','颜色不同','产地不同','重量不同'],a:0,exp:'按含碳量划分：生铁（高碳）硬而脆，钢（中碳）强韧兼顾，熟铁（低碳）软而韧。汉代炒钢正是通过控制脱碳来"炼出"钢。'},
+ {q:'汉代"百炼钢"的"百炼"主要指？',opts:['反复折叠锻打','炼足一百天','百人协作','加入百种矿石'],a:0,exp:'"百炼"是反复加热、锻打、折叠的过程，每次折叠都排出夹杂物、细化晶粒，使钢更致密更强韧。'},
+ {q:'淬火的主要作用是什么？',opts:['提高硬度','降低硬度','增加重量','防止生锈'],a:0,exp:'淬火把加热到临界温度的钢快速冷却，形成更硬的微观组织。但时机过激会留下内应力裂纹，反而变脆。'}
+],
+[
+ {q:'唐横刀提升性能的核心工艺组合是？',opts:['折叠锻打 + 局部淬火','整体铸造','普通锻打不处理','表面镀金'],a:0,exp:'唐横刀以高、低碳钢反复折叠锻打（百炼）获得细密组织，再局部淬火——只淬刃口保锋利，脊部留韧防折断。'},
+ {q:'淬火时机把握不当、过激淬火，可能导致？',opts:['崩刃开裂','更锋利','更耐腐蚀','毫无影响'],a:1,exp:'淬火过激时内应力过大，产生微裂纹，刃口一受冲击就崩损——"淬得太狠"同样会毁掉一把好刀。'},
+ {q:'"百炼钢"性能提升的微观原因主要是？',opts:['锻打使晶粒细化、夹杂分散','熔化重铸更纯净','加盐处理','表面抛光'],a:0,exp:'反复折叠锻打把粗大晶粒打碎细化、把夹杂物拉薄分散，晶界增多、组织致密，强度与韧性同时提升。'}
+],
+[
+ {q:'突火枪的最早记载出现在哪个朝代？',opts:['南宋','唐朝','明朝','周朝'],a:0,exp:'《宋史》记载，南宋开庆元年（1259年）寿春府造突火枪，以巨竹为筒装火药铁砂，是最早的管形射击火器之一。'},
+ {q:'突火枪的"枪"指的是？',opts:['竹筒等管状发射器','冷兵器长枪','鱼叉','弓箭'],a:0,exp:'突火枪的"枪"是管状发射器：火药在筒内点燃，将铁砂定向喷射。它开启了从"抛掷火器"到"管形射击火器"的转折。'},
+ {q:'金属火铳取代竹筒（突火枪筒）的关键原因在于？',opts:['金属强度高、耐高温高压','金属更轻','金属更便宜','金属更美观'],a:0,exp:'火药燃气温度高、压力大，竹木筒易炸裂；金属管壁（铁、铜）强度高、耐热耐压，才能安全发射——这对冶金材料提出了全新要求。'}
+]
+];
+
+/* ============ 实验拓展思考题 ============ */
+var THINKQ=[
+ '如果把锡含量一路加高到接近上限，青铜戈会更锋利还是更容易折断？试着用"晶粒间脆性相增多"来解释。',
+ '复合剑用脊、刃两种配比解决了一对什么矛盾？你还能想到现代生活中"同一材料、不同部位不同性能"的例子吗？',
+ '淬火能让刀变硬，为什么古人不把每把刀都"淬到最硬"？如果淬火过激会发生什么？',
+ '同样一块钢，锻打 10 次和锻打 45 次，晶粒发生了什么变化？为什么"百炼"能同时提升强度与韧性？',
+ '火药管壁材料为什么既要求硬又要求韧？如果只追求"越硬越好"，管壁会发生什么？'
+];
+
+/* ============ 参数评估引擎 ============ */
+function stdParams(era){return {alloy:era.aStd,forging:era.fStd,quench:era.quench?era.qStd:null}}
+
+function evaluate(era,p){
+  var a=p.alloy,f=p.forging,q=era.quench?p.quench:null;
+  var aSpan=era.alloyMax-era.alloyMin;
+  var aCenter=(era.aOpt[0]+era.aOpt[1])/2;
+  var alloyHard=clamp((a-era.alloyMin)/aSpan*100,0,100);
+  var alloyTough=clamp(100-Math.abs(a-aCenter)/(aSpan*0.45)*100,4,100);
+  var fScore=100;
+  if(f<era.fOpt[0]){fScore=clamp(100-(era.fOpt[0]-f)/Math.max(era.fOpt[0],1)*110,8,100);}
+  else if(f>era.fOpt[1]){fScore=clamp(100-(f-era.fOpt[1])/Math.max(era.fOpt[1],1)*40,25,100);}
+  var qScore=100;
+  if(era.quench){
+    if(q<era.qOpt[0]){qScore=clamp(100-(era.qOpt[0]-q)/Math.max(era.qOpt[0],1)*130,8,100);}
+    if(q>era.qOpt[1]){qScore=clamp(100-(q-era.qOpt[1])/(100-era.qOpt[1])*230,0,100);}
+  }
+  var hardness=clamp(alloyHard*0.5+fScore*0.18+(era.quench?qScore*0.32:0)+10,0,100);
+  var toughness=clamp(alloyTough*0.4+fScore*0.45+(era.quench?Math.max(qScore,0)*0.15:15),0,100);
+  if(era.quench&&q>era.qOpt[1]){toughness=toughness*0.55;}
+  var strength=clamp((hardness+toughness)/2,0,100);
+  var ductility=clamp(toughness*0.55+(100-alloyHard)*0.25+fScore*0.2,0,100);
+  var defects=[],defectLevel=0;
+  var isTin=(era.alloyLabel==='锡含量');
+  if(isTin){
+    if(a>26){defects.push({t:'锡含量严重超标',d:'锡含量达 '+a+'%，远超适宜区间，脆性相大量析出',fix:'把锡含量降回 13%–20% 的适宜区间'});defectLevel=Math.max(defectLevel,2);}
+    else if(a>era.aOpt[1]){defects.push({t:'锡含量偏高',d:'锡含量 '+a+'% 略高，刃口偏脆',fix:'适当降低锡含量'});defectLevel=Math.max(defectLevel,1);}
+    if(a<=8){defects.push({t:'锡含量过低',d:'锡含量仅 '+a+'%，强度硬度不足，容易弯折',fix:'提高锡含量至 13%–20%'});defectLevel=Math.max(defectLevel,1);}
+  }else{
+    if(a>1.35){defects.push({t:'含碳量过高',d:'含碳量 '+fmt(a,2)+'%，渗碳体过多、组织过硬过脆',fix:'把含碳量降回 0.55%–0.9% 区间'});defectLevel=Math.max(defectLevel,2);}
+    else if(a>era.aOpt[1]){defects.push({t:'含碳量偏高',d:'含碳量 '+fmt(a,2)+'% 略高，偏硬脆',fix:'适当降低含碳量'});defectLevel=Math.max(defectLevel,1);}
+    if(a<0.35){defects.push({t:'含碳量过低',d:'含碳量仅 '+fmt(a,2)+'%，接近熟铁，强度不足',fix:'提高含碳量'});defectLevel=Math.max(defectLevel,1);}
+  }
+  if(f===0){defects.push({t:'完全没有锻打',d:'组织停留在铸态（或原始态），粗大疏松，几乎无强度可言',fix:'至少锻打 '+era.fOpt[0]+' 次'});defectLevel=Math.max(defectLevel,3);}
+  else if(f<era.fOpt[0]){defects.push({t:'锻打不足',d:'锻打 '+f+' 次少于适宜下限，晶粒未被充分细化，组织粗大',fix:'增加到 '+era.fOpt[0]+'–'+era.fOpt[1]+' 次'});defectLevel=Math.max(defectLevel,f<=era.fOpt[0]*0.5?2:1);}
+  else if(f>era.fOpt[1]){defects.push({t:'锻打过量',d:'锻打 '+f+' 次超出适宜上限，有过锻过热风险，部分组织受损',fix:'减回 '+era.fOpt[0]+'–'+era.fOpt[1]+' 次'});defectLevel=Math.max(defectLevel,1);}
+  if(era.quench){
+    if(q>era.qOpt[1]+12){defects.push({t:'淬火过激',d:'淬火时机 '+q+'/100 过激，内应力过大产生微裂纹，刃口易崩',fix:'把淬火时机调回 '+era.qOpt[0]+'–'+era.qOpt[1]});defectLevel=Math.max(defectLevel,2);}
+    else if(q<era.qOpt[0]){defects.push({t:'淬火不足',d:'淬火时机 '+q+'/100 过晚或温度不足，硬化效果差、偏软',fix:'把淬火时机提到 '+era.qOpt[0]+'–'+era.qOpt[1]});defectLevel=Math.max(defectLevel,1);}
+  }
+  var grain;
+  if(f===0){grain={size:'coarse',label:'铸态组织 · 晶粒粗大杂乱'};}
+  else if(f<era.fOpt[0]){grain={size:'coarse',label:'锻打不足 · 晶粒粗大杂乱'};}
+  else if(f>era.fOpt[1]){grain={size:'mid',label:'过锻过热 · 组织受损不均'};}
+  else {grain={size:'fine',label:'晶粒细密均匀 · 组织致密'};}
+  if(defectLevel>=2){grain.label+=' · 存在缺陷';}
+  if(defectLevel>=3){grain={size:'coarse',label:'组织严重缺陷 · 断裂风险'};}
+  return {hardness:Math.round(hardness),toughness:Math.round(toughness),strength:Math.round(strength),ductility:Math.round(ductility),defects:defects,defectLevel:defectLevel,grain:grain};
+}
+
+/* ============ 雷达图计算（4 维：硬度/韧性/强度/延展性） ============ */
+function radarPoly(vals){
+  var angles=[-90,0,90,180],pts=[],cx=50,cy=50;
+  for(var i=0;i<4;i++){
+    var r=clamp(vals[i],0,100)*0.5;
+    var a=angles[i]*Math.PI/180;
+    pts.push(fmt(cx+r*Math.cos(a),2)+'% '+fmt(cy+r*Math.sin(a),2)+'%');
+  }
+  return 'polygon('+pts.join(',')+')';
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   交互逻辑：路由 / 操作台 / 锻造 / 测试 / 答题 / 日志 / 里程碑
+   ============================================================ */
+var state={
+  cur:0,
+  unlocked:[true,false,false,false,false],
+  difficulty:'basic',
+  singleVar:false,
+  svTarget:'alloy',
+  params:null,
+  logs:[],
+  seq:0,
+  current:null,
+  compareSel:[],
+  favOnly:false,
+  allClear:false,
+  cardShownFor:{},
+  quizQueue:[],quizIdx:0,quizWrong:0
+};
+var ERA_ICON=['🏺','🗡','⚔','🗡','🧨'];
+var ERA_NOTE=[
+ '时代约束：商周尚无淬火工艺（秦汉后才解锁）；青铜以铸造为主，锻打仅作校正。锡含量 13%–20% 为适宜区间。',
+ '时代约束：复合剑讲究"脊韧刃硬"，锡含量不宜过低或过高；本时代仍无淬火。剑刃锡 16%–20% 为适宜区间。',
+ '时代约束：秦汉已解锁淬火工艺。含碳 0.55%–0.85%、锻打 12–20 次、淬火时机 50–70 为古人常用区间。',
+ '时代约束：百炼钢锻打次数显著增多（35–60 次），淬火宜在 55–75 时机点进行，局部淬火保刃硬脊韧。',
+ '时代约束：火药管壁"既硬又韧"，含碳 0.7%–1.1%、锻打 15–28 次、淬火 60–80 为适宜区间。'
+];
+
+/* ============ 基础 UI ============ */
+var toastTimer=null;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on')},2600)}
+function showModal(id){$('#'+id).classList.add('on')}
+function hideModal(id){$('#'+id).classList.remove('on')}
+function docentHTML(sz){
+  var s=sz||'';
+  return '<div class="docent '+s+'" role="img" aria-label="Q版讲解员小冶">'+
+    '<div class="dc-bun"></div><div class="dc-pin"></div>'+
+    '<div class="dc-head"><div class="dc-bang"></div><div class="dc-face"><span class="dc-eye l"></span><span class="dc-eye r"></span><span class="dc-mouth"></span></div></div>'+
+    '<div class="dc-strand l"></div><div class="dc-strand r"></div><div class="dc-neck"></div>'+
+    '<div class="dc-body"><div class="dc-collar"></div><div class="dc-sash"></div><div class="dc-dot d1"></div><div class="dc-dot d2"></div><div class="dc-dot d3"></div><div class="dc-sleeve l"></div><div class="dc-sleeve r"></div></div></div>';
+}
+function alloyTxt(e,v){return e.alloyLabel==='锡含量'?'锡 '+v+'%':'碳 '+fmt(v,2)+'%'}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ============ 视图路由 ============ */
+function go(view){
+  $$('.view').forEach(function(v){v.classList.remove('on')});
+  $('#view-'+view).classList.add('on');
+  $$('.nav button').forEach(function(b){b.classList.toggle('on',b.id==='nav-'+view)});
+  if(view==='home'){renderHomeDocent();}
+  if(view==='forge'){renderStepper();}
+  if(view==='log'){renderLogs();}
+  if(view==='milestone'){renderMilestone();}
+  window.scrollTo(0,0);
+}
+function enterForge(forceCard){
+  go('forge');
+  if(forceCard||!state.cardShownFor[state.cur]){showEraCard(state.cur);}
+  else{enterConsole();}
+}
+
+/* ============ 首页讲解员 ============ */
+function renderHomeDocent(){
+  $('#home-docent').innerHTML=
+    '<div class="speech"><b>讲解员·小冶：</b>欢迎来到冶铁工坊。选一个时代，读史料，调参数，锻一件器物，再上测试台看数据。材料科学，从控制变量开始。</div>'+
+    docentHTML('lg');
+}
+
+/* ============ 时代步进条 ============ */
+function renderStepper(){
+  var el=$('#era-stepper');
+  var html='<div class="link"></div>';
+  for(var i=0;i<ERAS.length;i++){
+    var e=ERAS[i];
+    var cls=state.unlocked[i]?(state.cur===i?'cur':'done'):'lock';
+    html+='<div class="step '+cls+'" role="tab" data-i="'+i+'">'+
+      '<div class="dot">'+ERA_ICON[i]+'</div>'+
+      '<div class="nm">'+e.name+'</div>'+
+      '<div class="art">'+e.artifact+'</div>'+
+      (state.unlocked[i]?'':'<div class="lock-tag">🔒 未解锁</div>')+'</div>';
+  }
+  el.innerHTML=html;
+  $$('.step',el).forEach(function(s){s.addEventListener('click',function(){selectEra(parseInt(s.dataset.i,10))})});
+}
+function selectEra(i){
+  if(!state.unlocked[i]){toast('该时代尚未解锁：先完成上一时代的锻造与问答');return;}
+  state.cur=i;
+  state.cardShownFor[i]=false;
+  renderStepper();
+  showEraCard(i);
+}
+
+/* ============ 时代科普卡片 ============ */
+function showEraCard(i){
+  var e=ERAS[i];
+  var sp=i===0?'这一炉，你来配！先按"古人标准参数"试一次，再慢慢拖动锡含量看变化。':
+          i===1?'注意看：复合剑的脊、刃是两种配方——试着把锡含量在区间内来回拖动。':
+          i===2?'铁的时代到了，淬火工艺已解锁。把淬火时机拖到适宜区，别贪"硬"。':
+          i===3?'百炼钢的锻打次数动辄几十次——体会"锻打足量"对晶粒细化的威力。':
+          '火药管壁既怕脆又怕软，把含碳量、锻打、淬火三者都调到适宜区间试试。';
+  var html=
+    '<div class="era-kicker">史料卡片 · 第 '+(i+1)+' 时代</div>'+
+    '<h2>'+e.eraName+' <span style="color:var(--gold);font-size:14px">'+e.years+'</span></h2>'+
+    '<p class="muted">主要材料：'+e.metal+'</p>'+
+    '<p style="margin-top:10px">'+e.intro+'</p>'+
+    '<div class="know-tip">🧭 '+e.tip+'</div>'+
+    '<div class="readmore">'+
+      '<button class="rm-btn" id="rm-toggle">▸ 拓展阅读（更长的史料）</button>'+
+      '<div class="rm-body hidden" id="rm-body">'+e.long+'</div>'+
+    '</div>'+
+    '<div class="dcrow" style="margin-top:14px;align-items:center">'+docentHTML('sm')+
+      '<div class="speech" style="flex:1"><b>讲解员·小冶：</b>'+sp+'</div></div>'+
+    '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">'+
+      '<button class="btn ghost" onclick="hideModal(\'modal-era\')">暂缓</button>'+
+      '<button class="btn primary" id="era-enter">进入工坊</button></div>';
+  $('#era-card-body').innerHTML=html;
+  showModal('modal-era');
+  $('#rm-toggle').addEventListener('click',function(){
+    var b=$('#rm-body');b.classList.toggle('hidden');
+    this.textContent=b.classList.contains('hidden')?'▸ 拓展阅读（更长的史料）':'▾ 收起拓展阅读';
+  });
+  $('#era-enter').addEventListener('click',function(){
+    state.cardShownFor[i]=true;
+    hideModal('modal-era');
+    enterConsole();
+  });
+}
+
+/* ============ 操作台 ============ */
+function enterConsole(){
+  state.params=stdParams(ERAS[state.cur]);
+  $('#forge-console').classList.remove('hidden');
+  $('#forge-result').classList.add('hidden');
+  $('#forge-test').classList.add('hidden');
+  updateConsole();
+  window.scrollTo(0,0);
+}
+function updateConsole(){
+  var era=ERAS[state.cur];
+  $('#era-head').textContent=era.eraName+' · '+era.artifact;
+  $('#era-metal').textContent='主要材料：'+era.metal+'　｜　年代：'+era.years+'　｜　当前工序：锻造实验进行中';
+  $('#lbl-alloy').textContent='合金配比 · '+era.alloyLabel;
+  var isTin=era.alloyLabel==='锡含量';
+  $('#lab-alloy-l').textContent=isTin?('锡 '+era.alloyMin+'% · 软韧'):('碳 '+fmt(era.alloyMin,2)+'% · 软韧');
+  $('#lab-alloy-c').textContent=isTin?('锡 '+era.aOpt[0]+'–'+era.aOpt[1]+'% 适宜'):('碳 '+fmt(era.aOpt[0],2)+'–'+fmt(era.aOpt[1],2)+'% 适宜');
+  $('#lab-alloy-r').textContent=isTin?('锡 '+era.alloyMax+'% · 硬脆'):('碳 '+fmt(era.alloyMax,2)+'% · 硬脆');
+  $('#lab-forge-l').textContent='少于 '+era.fOpt[0]+' 次 · 粗晶';
+  $('#lab-forge-c').textContent=era.fOpt[0]+'–'+era.fOpt[1]+' 次 · 晶粒细';
+  $('#lab-forge-r').textContent='多于 '+era.fOpt[1]+' 次 · 过锻';
+  $('#lab-quench-l').textContent='低于 '+era.qOpt[0]+' · 硬化不足';
+  $('#lab-quench-c').textContent=era.qOpt[0]+'–'+era.qOpt[1]+' · 适宜';
+  $('#lab-quench-r').textContent='高于 '+era.qOpt[1]+' · 过激崩刃';
+  $('#tip-alloy').textContent=isTin?'锡含量越高越硬，但超过适宜区间后脆性大增；低于适宜区间则偏软。金色区间为适宜范围。':'含碳量决定钢的硬度与韧性：低碳偏软韧、高碳过硬脆。金色区间为适宜范围。';
+  $('#tip-forge').textContent='锻打把粗大的铸态晶粒打碎细化；次数低于适宜下限则组织粗大疏松，高于上限有过锻过热风险。';
+  $('#tip-quench').textContent='淬火时机指数：过低硬化不足、偏软；过高内应力过大，产生微裂纹、刃口崩损。';
+  $('#era-note').textContent=ERA_NOTE[state.cur];
+  if(era.quench){$('#lock-quench').classList.add('hidden');}
+  else{$('#lock-quench').classList.remove('hidden');}
+  renderPresets();
+  syncSlider('alloy');syncSlider('forge');syncSlider('quench');
+  setZone('alloy',era.aOpt);setZone('forge',era.fOpt);setZone('quench',era.qOpt);
+  if(state.singleVar){applySVLocks();}
+  else{$('#s-alloy').disabled=false;$('#s-forge').disabled=false;$('#s-quench').disabled=!era.quench;refreshSliderUI();}
+}
+function setZone(k,r){
+  var s=$('#s-'+k);
+  var mn=parseFloat(s.min),mx=parseFloat(s.max);
+  var z=$('#oz-'+k);
+  z.style.left=((r[0]-mn)/(mx-mn)*100)+'%';
+  z.style.width=((r[1]-r[0])/(mx-mn)*100)+'%';
+  if(k==='quench'&&!ERAS[state.cur].quench){z.style.display='none';}
+  else{z.style.display='block';}
+}
+function syncSlider(k){
+  var era=ERAS[state.cur],s=$('#s-'+k);
+  if(k==='alloy'){s.min=era.alloyMin;s.max=era.alloyMax;s.step=era.aStep;s.value=String(state.params.alloy);}
+  if(k==='forge'){s.min=0;s.max=era.forgeMax;s.step=1;s.value=String(state.params.forging);}
+  if(k==='quench'){s.min=0;s.max=100;s.step=1;s.value=String(era.quench?state.params.quench:0);}
+  updateSliderUI(k);
+}
+function refreshSliderUI(){updateSliderUI('alloy');updateSliderUI('forge');updateSliderUI('quench')}
+function updateSliderUI(k){
+  var era=ERAS[state.cur],s=$('#s-'+k),b=$('#bub-'+k),v=parseFloat(s.value),txt='';
+  if(k==='alloy'){txt=era.alloyLabel==='锡含量'?'锡 '+v+'%':'碳 '+fmt(v,2)+'%';$('#v-alloy').textContent=txt;}
+  if(k==='forge'){txt=v+' 次';$('#v-forge').textContent=txt;}
+  if(k==='quench'){txt=era.quench?(v+'/100'):'——（未发明）';$('#v-quench').textContent=txt;}
+  b.textContent=txt;
+  var mn=parseFloat(s.min),mx=parseFloat(s.max);
+  b.style.left=clamp((v-mn)/(mx-mn)*100,4,96)+'%';
+}
+function readParams(){
+  var era=ERAS[state.cur];
+  return {alloy:parseFloat($('#s-alloy').value),forging:parseInt($('#s-forge').value,10),quench:era.quench?parseInt($('#s-quench').value,10):0};
+}
+function setParams(p){
+  state.params={alloy:p.alloy,forging:p.forging,quench:ERAS[state.cur].quench?p.quench:null};
+  syncSlider('alloy');syncSlider('forge');syncSlider('quench');
+}
+
+/* 预设方案库 */
+function renderPresets(){
+  var list=$('#preset-list');
+  var html='';
+  PRESETS[state.cur].forEach(function(p,i){
+    html+='<button class="preset'+(p.tag?' tag':'')+'" data-pi="'+i+'"><b>'+p.name+'</b><span>'+p.note+'</span></button>';
+  });
+  list.innerHTML=html;
+  $$('.preset',list).forEach(function(b){
+    b.addEventListener('click',function(){
+      var pi=parseInt(b.dataset.pi,10);
+      var p=PRESETS[state.cur][pi].p;
+      if(state.singleVar){$('#sv-toggle').checked=false;state.singleVar=false;$('#sv-options').classList.add('hidden');}
+      setParams(p);
+      $('#s-alloy').disabled=false;$('#s-forge').disabled=false;$('#s-quench').disabled=!ERAS[state.cur].quench;
+      toast('已载入方案：'+PRESETS[state.cur][pi].name);
+    });
+  });
+}
+
+/* ============ 锻造流程 ============ */
+function startForge(){
+  var p=readParams();
+  state.params=p;
+  $('#forge-overlay').classList.add('on');
+  setTimeout(function(){
+    $('#forge-overlay').classList.remove('on');
+    finishForge(p);
+  },2300);
+}
+function finishForge(p){
+  var era=ERAS[state.cur];
+  var res=evaluate(era,p);
+  var rec={id:++state.seq,time:new Date(),eraId:state.cur,params:{alloy:p.alloy,forging:p.forging,quench:era.quench?p.quench:null},res:res,status:'untested',fav:false,test:null};
+  state.logs.unshift(rec);
+  state.current=rec;
+  $('#forge-console').classList.add('hidden');
+  $('#forge-result').classList.remove('hidden');
+  $('#forge-test').classList.add('hidden');
+  $('#res-title').textContent=era.artifact;
+  renderMacro(rec);
+  renderMicro(rec);
+  setView('macro');
+  $('#macro-cap').textContent=res.defectLevel===0?'成品完好：器物形制规整，无弯折裂纹。':(res.defectLevel===1?'成品带轻微瑕疵：细裂纹或轻微弯折。':(res.defectLevel===2?'成品存在明显缺陷：弯折与裂纹可见。':'成品严重损毁：弯折断裂、组织崩解。'));
+  renderLogs();
+  toast('🔥 锻造完成，成品已检视，实验记录已自动存入锻造日志');
+  window.scrollTo(0,0);
+}
+function renderMacro(rec){
+  $('#macro-box').innerHTML=artifactHTML(ERAS[rec.eraId],rec.res.defectLevel);
+}
+function renderMicro(rec){
+  renderGrains($('#micro-box'),rec.res.grain,rec.id,rec.eraId>=2,rec.res.defectLevel>=2);
+  $('#grain-cap').innerHTML='<b>'+rec.res.grain.label+'</b>　'+(rec.res.defectLevel>=2?'微观组织可见裂纹等缺陷，强度与韧性大打折扣。':'晶粒排布越细密均匀，强度与韧性越好（细晶强化）。');
+}
+function setView(v){
+  $('#view-macro').classList.toggle('hidden',v!=='macro');
+  $('#view-micro').classList.toggle('hidden',v!=='micro');
+  $('#seg-macro').classList.toggle('on',v==='macro');
+  $('#seg-micro').classList.toggle('on',v==='micro');
+  if(v==='micro'&&state.current){renderMicro(state.current);}
+}
+
+/* 器物绘制（宏观视图） */
+function artifactHTML(era,level){
+  var cls='artifact '+era.key+' '+(era.id<2?'bronze':'steel')+' '+(level>0?'bend'+Math.min(level,3):'');
+  var inner='';
+  if(era.key==='ge'){
+    inner='<div class="shaft wood"></div><div class="nei"></div><div class="blade"></div><div class="hu"></div><div class="jue goldbar"></div>';
+  }else if(era.key==='jian'){
+    inner='<div class="blade"></div><div class="ridge"></div><div class="guard goldbar"></div><div class="grip"></div><div class="pom goldbar"></div>';
+  }else if(era.key==='huan'){
+    inner='<div class="blade"></div><div class="backline"></div><div class="guard goldbar"></div><div class="grip"></div><div class="ring goldbar"></div>';
+  }else if(era.key==='tang'){
+    inner='<div class="blade"></div><div class="ridge"></div><div class="guard goldbar"></div><div class="grip"></div><div class="pom goldbar"></div>';
+  }else{
+    inner='<div class="tube"></div><div class="stock wood"></div><div class="zhoushi"></div><div class="huomen"></div><div class="fuse"></div><div class="spark"></div>';
+  }
+  inner+='<span class="crack bend-line"></span><span class="chipline c1"></span><span class="chipline c2"></span><span class="chipline c3"></span>';
+  if(level>=3){inner+='<span class="frag f1"></span><span class="frag f2"></span>';}
+  return '<div class="'+cls+'">'+inner+'</div>';
+}
+
+/* 微观晶粒视图 */
+function renderGrains(box,grain,seed,steel,defect){
+  box.innerHTML='';
+  box.classList.toggle('steel',!!steel);
+  var rnd=mulberry32(seed||1);
+  var w=box.clientWidth||360,h=box.clientHeight||230;
+  var base=grain.size==='fine'?11:(grain.size==='mid'?18:27);
+  var jit=grain.size==='fine'?3:(grain.size==='mid'?6:11);
+  var rows=13,cols=Math.max(14,Math.floor(w/20));
+  for(var i=0;i<rows;i++){
+    for(var j=0;j<cols;j++){
+      var s=base+rnd()*jit*2;
+      var x=(w/cols)*j+(rnd()-0.5)*(grain.size==='coarse'?(w/cols)*0.5:4);
+      var y=(h/rows)*i+(rnd()-0.5)*(grain.size==='coarse'?(h/rows)*0.6:4);
+      var c=document.createElement('div');
+      c.className='cell';
+      c.style.left=clamp(x,0,w-22)+'px';
+      c.style.top=clamp(y,0,h-18)+'px';
+      c.style.width=s+'px';
+      c.style.height=(s*(0.6+rnd()*0.6))+'px';
+      c.style.transform='rotate('+((rnd()-0.5)*(grain.size==='coarse'?70:20))+'deg)';
+      if(grain.size==='coarse'&&rnd()<0.22){c.style.opacity='0.5';}
+      box.appendChild(c);
+    }
+  }
+  if(defect){
+    var cr=document.createElement('div');
+    cr.className='g-crack';
+    cr.style.left=(15+rnd()*20)+'%';cr.style.top=(35+rnd()*30)+'%';cr.style.width=(45+rnd()*20)+'%';
+    box.appendChild(cr);
+  }
+}
+
+/* ============ 力学测试台 ============ */
+function bendResult(s){if(s>=80)return{level:0,angle:0,brk:false};if(s>=60)return{level:1,angle:6,brk:false};if(s>=40)return{level:2,angle:14,brk:false};return{level:3,angle:28,brk:true}}
+function chipCount(t){if(t>=80)return 0;if(t>=60)return 2;if(t>=40)return 3;return 4}
+function enterTest(){
+  $('#forge-result').classList.add('hidden');
+  $('#forge-test').classList.remove('hidden');
+  $('#test-out').classList.add('hidden');
+  $('#test-title').textContent=ERAS[state.cur].artifact+' 对照实验';
+  $('#tag-player').textContent=state.current&&state.current.res.defectLevel>0?'（存在缺陷）':'';
+  var era=ERAS[state.cur];
+  $('#spec-player').innerHTML=artifactHTML(era,0);
+  $('#spec-std').innerHTML=artifactHTML(era,0);
+  $('#cap-player').innerHTML='';$('#cap-std').innerHTML='';
+  $('#scene-player').classList.remove('go','impact');
+  $('#scene-std').classList.remove('go','impact');
+  $('#btn-run-test').disabled=false;
+  window.scrollTo(0,0);
+}
+function runTest(){
+  var rec=state.current;
+  if(!rec){toast('请先完成一次锻造');return;}
+  $('#btn-run-test').disabled=true;
+  $('#test-out').classList.add('hidden');
+  $('#cap-player').innerHTML='';$('#cap-std').innerHTML='';
+  var era=ERAS[rec.eraId];
+  var std=evaluate(era,stdParams(era));
+  $('#tag-player').textContent=rec.res.defectLevel>0?'（存在缺陷）':'';
+  $('#scene-player').classList.remove('impact');$('#scene-std').classList.remove('impact');
+  $('#scene-player').classList.add('go');$('#scene-std').classList.add('go');
+  setTimeout(function(){
+    var b=bendResult(rec.res.strength);
+    var ap=$('#spec-player .artifact');
+    if(b.brk){$('#spec-player').innerHTML=artifactHTML(era,3);ap=$('#spec-player .artifact');}
+    else if(b.level>0){ap.classList.add('bend'+b.level);}
+    $('#cap-player').innerHTML='抗弯折：'+bendTextP(rec);
+    $('#cap-std').innerHTML='抗弯折：<span class="ok">标准样品基本无变形</span>';
+    setTimeout(function(){
+      $('#scene-player').classList.remove('go');$('#scene-std').classList.remove('go');
+      $('#scene-player').classList.add('impact');$('#scene-std').classList.add('impact');
+      setTimeout(function(){
+        var n=chipCount(rec.res.toughness);
+        var ap2=$('#spec-player .artifact');if(n>0)ap2.classList.add('chip'+Math.min(n,3));
+        $('#cap-player').innerHTML+='<br>冲击：'+impactTextP(rec);
+        $('#cap-std').innerHTML+='<br>冲击：<span class="ok">标准样品刃口完好</span>';
+        var bb=bendResult(rec.res.strength);
+        rec.status='tested';
+        rec.test={bendA:bb.angle,bendBrk:bb.brk,chips:Math.min(n,3),chipsFull:n};
+        renderLogs();
+        showTestOut(rec,std);
+      },1500);
+    },600);
+  },1250);
+}
+function bendTextP(rec){var b=bendResult(rec.res.strength);if(b.brk)return'<span class="bad">弯折 '+b.angle+'° 后断裂</span>';if(b.level===2)return'<span class="bad">明显弯折（'+b.angle+'°）并出现裂纹</span>';if(b.level===1)return'轻微弯折（约 '+b.angle+'°）';return'<span class="ok">基本无变形</span>'}
+function impactTextP(rec){var n=chipCount(rec.res.toughness);if(n===0)return'<span class="ok">刃口完好，无崩损</span>';if(n>=4)return'<span class="bad">刃口严重崩损（崩口 + 裂纹）</span>';return'<span class="bad">刃口崩损 '+n+' 处</span>'}
+
+/* 雷达图（CSS 绘制） */
+function renderRadar(container,samples){
+  var html='';
+  [35,65,100].forEach(function(r){
+    html+='<div class="poly ring'+(r===100?' out':'')+'" style="clip-path:'+radarPoly([r,r,r,r])+'"></div>';
+  });
+  [0,90,180,270].forEach(function(deg){
+    html+='<div class="axis" style="transform:rotate('+deg+'deg)"></div>';
+  });
+  html+='<span class="lab" style="left:50%;top:0;transform:translateX(-50%)">硬度</span>'+
+        '<span class="lab" style="left:100%;top:50%;transform:translate(4px,-50%)">韧性</span>'+
+        '<span class="lab" style="left:50%;bottom:0;transform:translateX(-50%)">强度</span>'+
+        '<span class="lab" style="left:0;top:50%;transform:translate(-4px,-50%)">延展性</span>';
+  samples.forEach(function(s){
+    html+='<div class="datap" style="clip-path:'+radarPoly([s.h,s.t,s.s,s.d])+';background:'+s.color+';box-shadow:inset 0 0 0 2px '+s.stroke+'"></div>';
+  });
+  container.innerHTML=html;
+}
+function showTestOut(rec,std){
+  $('#test-out').classList.remove('hidden');
+  renderRadar($('#radar-box'),[
+    {h:rec.res.hardness,t:rec.res.toughness,s:rec.res.strength,d:rec.res.ductility,color:'rgba(176,141,62,.5)',stroke:'#8a6a2f'},
+    {h:std.hardness,t:std.toughness,s:std.strength,d:std.ductility,color:'rgba(63,118,105,.5)',stroke:'#2c5a50'}
+  ]);
+  $('#radar-legend').innerHTML=
+    '<span class="k"><span class="sw" style="background:#b08d3e"></span>玩家样品　硬 '+rec.res.hardness+' · 韧 '+rec.res.toughness+' · 强 '+rec.res.strength+' · 延 '+rec.res.ductility+'</span>'+
+    '<span class="k"><span class="sw" style="background:#3f7669"></span>标准样品　硬 '+std.hardness+' · 韧 '+std.toughness+' · 强 '+std.strength+' · 延 '+std.ductility+'</span>';
+  $('#concl-box').innerHTML='<b>实验结论（自动总结）：</b><br>'+buildConclusion(ERAS[rec.eraId],rec,std);
+  $('#think-box').innerHTML='<span class="q">拓展思考：</span>'+THINKQ[rec.eraId]+'<span class="muted" style="display:block;margin-top:6px;font-size:13px">（开放思考题，无需作答，仅供参考研学）</span>';
+  showReview(rec);
+  $('#test-out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function buildConclusion(era,rec,std){
+  var p=rec.params,res=rec.res,lines=[];
+  var isTin=era.alloyLabel==='锡含量';
+  if(isTin){
+    if(p.alloy>era.aOpt[1])lines.push('合金配比：锡含量 '+p.alloy+'% 高于适宜区间，硬度上升但脆性相增多、韧性下降——"越硬越脆"。');
+    else if(p.alloy<era.aOpt[0])lines.push('合金配比：锡含量 '+p.alloy+'% 低于适宜区间，强度与硬度不足，抗弯折能力差。');
+    else lines.push('合金配比：锡含量 '+p.alloy+'% 落在适宜区间，硬度与韧性取得较好平衡。');
+  }else{
+    if(p.alloy>era.aOpt[1])lines.push('合金配比：含碳量 '+fmt(p.alloy,2)+'% 偏高，渗碳体增多导致过硬过脆。');
+    else if(p.alloy<era.aOpt[0])lines.push('合金配比：含碳量 '+fmt(p.alloy,2)+'% 偏低，接近熟铁，强度硬度不足。');
+    else lines.push('合金配比：含碳量 '+fmt(p.alloy,2)+'% 落在适宜区间，强度韧性平衡良好。');
+  }
+  if(p.forging<era.fOpt[0])lines.push('锻打次数：仅 '+p.forging+' 次，晶粒未被充分细化，组织粗大疏松。');
+  else if(p.forging>era.fOpt[1])lines.push('锻打次数：'+p.forging+' 次超出适宜上限，有过锻过热风险。');
+  else lines.push('锻打次数：'+p.forging+' 次充足，晶粒细密均匀、组织致密。');
+  if(era.quench){
+    if(p.quench<era.qOpt[0])lines.push('淬火时机：'+p.quench+'/100 不足，硬化效果有限、偏软。');
+    else if(p.quench>era.qOpt[1])lines.push('淬火时机：'+p.quench+'/100 过激，内应力导致微裂纹、刃口易崩。');
+    else lines.push('淬火时机：'+p.quench+'/100 适宜，形成理想硬化组织。');
+  }else{
+    lines.push('淬火：本时代尚未发明淬火工艺，样品未经历热处理。');
+  }
+  var dH=res.hardness-std.hardness,dT=res.toughness-std.toughness;
+  lines.push('与标准工艺样品相比：硬度 '+(dH>=0?'+':'')+dH+'，韧性 '+(dT>=0?'+':'')+dT+'。');
+  var verdict=res.defectLevel>=2?'本次样品存在明显缺陷，建议按复盘提示修正参数后重新锻造。':(res.defectLevel===1?'本次样品有轻微瑕疵，微调参数即可接近古人标准。':'本次样品工艺合格，接近古人标准工艺水平。');
+  return lines.map(function(l){return '· '+l}).join('<br>')+'<br><b>结论：</b>'+verdict;
+}
+
+/* 复盘弹窗 */
+function showReview(rec){
+  var era=ERAS[rec.eraId];
+  var html='<div class="era-kicker">测试结束 · 工艺复盘</div>';
+  html+='<h2>'+(rec.res.defectLevel>0?'失败复盘：'+era.artifact:'成功说明：'+era.artifact)+'</h2>';
+  if(rec.res.defectLevel>0){
+    html+='<p class="muted" style="margin-bottom:10px">本次样品共检出 '+rec.res.defects.length+' 项工艺问题，逐条说明如下：</p>';
+    rec.res.defects.forEach(function(d){
+      html+='<div class="rev-item"><h4>⚠ '+d.t+'</h4><p>'+d.d+'</p><div class="fix">修正：'+d.fix+'</div></div>';
+    });
+  }else{
+    html+='<div class="rev-item ok"><h4>✓ 工艺合格</h4><p>'+era.artifact+' 的各项参数落在该时代适宜区间：合金配比平衡、锻打充足'+(era.quench?'、淬火时机得当':'')+'，晶粒细密均匀，力学性能接近古人标准工艺。</p></div>';
+  }
+  html+='<div class="know-tip"><b>知识点：</b>金属的强度与韧性来自"晶粒"的配合——晶界能阻挡变形滑移，晶粒越细密，强度与韧性越好；晶粒粗大时应力集中，受力后容易沿晶界开裂。合金元素（锡/碳）会改变晶粒间的组织相：加多了"硬"但"脆"，这就是材料科学的配比平衡。</div>';
+  html+='<div class="dcrow" style="margin-top:12px;align-items:center">'+docentHTML('sm')+
+    '<div class="speech" style="flex:1"><b>小冶点评：</b>'+(rec.res.defectLevel>0?'一次失败是最好的老师——把缺陷记录收藏进错题本，下次避开同样的坑。':'好手艺！这套参数值得收藏进你的锻造日志。')+'</div></div>';
+  html+='<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button class="btn primary" onclick="hideModal(\'modal-review\')">继续实验</button></div>';
+  $('#review-body').innerHTML=html;
+  showModal('modal-review');
+}
+
+/* ============ 时代问答 ============ */
+function startQuiz(){
+  state.quizQueue=QUIZ[state.cur].map(function(q,i){return {i:i,q:q}});
+  state.quizIdx=0;state.quizWrong=0;
+  renderQuizQ();
+  showModal('modal-quiz');
+}
+function renderQuizQ(){
+  var item=state.quizQueue[state.quizIdx];
+  var era=ERAS[state.cur];
+  var html='<h2 style="font-size:17px">'+era.eraName+' · 时代问答</h2>';
+  html+='<div class="quiz-prog">第 '+(state.quizIdx+1)+' / '+state.quizQueue.length+' 题'+(state.quizWrong?' · 已错 '+state.quizWrong+' 题，需全部答对才能解锁下一时代':'')+'</div>';
+  html+='<div class="quiz-q">'+item.q.q+'</div>';
+  item.q.opts.forEach(function(o,k){
+    html+='<button class="quiz-opt" data-k="'+k+'"><span class="pre">'+'甲乙丙丁'[k]+'.</span>'+o+'</button>';
+  });
+  $('#quiz-body').innerHTML=html;
+  $$('.quiz-opt',$('#quiz-body')).forEach(function(b){
+    b.addEventListener('click',function(){answerQuiz(item,parseInt(b.dataset.k,10))});
+  });
+}
+function answerQuiz(item,k){
+  var ok=(k===item.q.a);
+  $$('.quiz-opt',$('#quiz-body')).forEach(function(b){
+    var bi=parseInt(b.dataset.k,10);
+    if(bi===item.q.a)b.classList.add('right');
+    else if(bi===k&&!ok)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  var fb='<div class="quiz-fb '+(ok?'good':'bad')+'">'+(ok?'✓ 回答正确。':'✗ 答错了。正确答案：'+'甲乙丙丁'[item.q.a]+'。')+'<br><b>讲解：</b>'+item.q.exp+'</div>';
+  fb+='<div style="text-align:right;margin-top:12px"><button class="btn '+(ok?'teal':'ghost')+'" id="quiz-next">'+(state.quizIdx===state.quizQueue.length-1?'完成答题':'下一题')+'</button></div>';
+  var old=$('#quiz-body').querySelector('.quiz-tail');if(old)old.remove();
+  var tail=document.createElement('div');tail.className='quiz-tail';tail.innerHTML=fb;
+  $('#quiz-body').appendChild(tail);
+  $('#quiz-next').addEventListener('click',function(){
+    if(!ok){state.quizWrong++;state.quizQueue.push(item);}
+    state.quizIdx++;
+    if(state.quizIdx>=state.quizQueue.length){quizDone();return;}
+    renderQuizQ();
+  });
+}
+function quizDone(){
+  hideModal('modal-quiz');
+  renderStepper();
+  if(state.cur+1<ERAS.length){
+    state.unlocked[state.cur+1]=true;
+    toast('🎉 全部答对！已解锁：'+ERAS[state.cur+1].eraName);
+    selectEra(state.cur+1);
+  }else{
+    state.unlocked=[true,true,true,true,true];
+    state.allClear=true;
+    renderStepper();
+    renderMilestone();
+    $('#complete-body').innerHTML=
+      '<div class="dcrow" style="justify-content:center;align-items:center;margin:6px 0 12px">'+docentHTML()+
+      '<div class="speech" style="text-align:left"><b>小冶：</b>五个时代全部通关！你已亲手走完从商周青铜到宋元火器的冶金技术演化之路。</div></div>'+
+      '<p class="muted">累计锻造 '+state.logs.length+' 次实验。冶金技术演化里程碑总览已开启——点击时间轴上任意时代即可一键跳转复盘。</p>';
+    showModal('modal-complete');
+  }
+}
+
+/* ============ 锻造日志 ============ */
+function logCardHTML(l){
+  var e=ERAS[l.eraId];
+  var html='<div class="log-card">'+
+    '<button class="l-star '+(l.fav?'on':'')+'" id="star-'+l.id+'" aria-label="收藏">'+(l.fav?'★':'☆')+'</button>'+
+    '<div class="l-top"><span class="l-era">'+e.eraName+' · '+e.artifact+'</span>'+
+    '<span class="muted" style="font-size:12px">'+fmtTime(l.time)+'</span>'+
+    '<label class="l-cmp"><input type="checkbox" id="cmp-'+l.id+'"'+(state.compareSel.indexOf(l.id)>=0?' checked':'')+'>加入对比</label></div>'+
+    '<div class="l-params">合金：'+alloyTxt(e,l.params.alloy)+' · 锻打：'+l.params.forging+' 次'+(e.quench?' · 淬火：'+l.params.quench+'/100':' · 淬火：时代未发明')+'<br>晶粒：'+l.res.grain.label+'</div>'+
+    '<div class="l-metrics">'+
+      '<span class="m">硬度 <b>'+l.res.hardness+'</b></span>'+
+      '<span class="m">韧性 <b>'+l.res.toughness+'</b></span>'+
+      '<span class="m">强度 <b>'+l.res.strength+'</b></span>'+
+      '<span class="m">延展性 <b>'+l.res.ductility+'</b></span>'+
+      '<span class="m">'+((l.status==='tested')?'已测试':'未测试')+'</span>'+
+    '</div>'+
+    (l.res.defectLevel>0?'<div class="l-defect">⚠ '+l.res.defects.map(function(d){return d.t}).join('；')+'</div>':'')+
+  '</div>';
+  return html;
+}
+function fmtTime(t){
+  var d=new Date(t);
+  function p(n){return (n<10?'0':'')+n}
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function renderLogs(){
+  var list=$('#log-list');
+  var arr=state.logs.filter(function(l){return !state.favOnly||l.fav});
+  if(!arr.length){
+    list.innerHTML='<div class="empty-tip">'+(state.logs.length?'（当前筛选下没有记录）':'还没有锻造记录——去工坊锻造第一件器物吧。')+'</div>';
+  }else{
+    list.innerHTML=arr.map(function(l){return logCardHTML(l)}).join('');
+    arr.forEach(function(l){
+      var star=document.getElementById('star-'+l.id);
+      if(star)star.addEventListener('click',function(){l.fav=!l.fav;renderLogs();});
+      var cb=document.getElementById('cmp-'+l.id);
+      if(cb)cb.addEventListener('change',function(){
+        if(cb.checked){
+          if(state.compareSel.length>=2){cb.checked=false;toast('最多只能勾选两组记录');return;}
+          state.compareSel.push(l.id);
+        }else{
+          state.compareSel=state.compareSel.filter(function(x){return x!==l.id});
+        }
+        $('#btn-compare').disabled=state.compareSel.length!==2;
+      });
+    });
+  }
+  $('#btn-compare').disabled=state.compareSel.length!==2;
+}
+function findLog(id){return state.logs.filter(function(l){return l.id===id})[0]}
+function showCompare(){
+  if(state.compareSel.length!==2){toast('请先勾选两组记录');return;}
+  var a=findLog(state.compareSel[0]),b=findLog(state.compareSel[1]);
+  if(!a||!b||a.status!=='tested'||b.status!=='tested'){toast('对比需要两组已完成力学测试的记录');return;}
+  var ea=ERAS[a.eraId],eb=ERAS[b.eraId];
+  var html='<div style="display:grid;gap:14px;grid-template-columns:1fr;margin-top:10px">'+cmpCol(a,ea)+cmpCol(b,eb)+'</div>';
+  html+='<div class="concl" style="margin-top:12px"><b>横向对比：</b>'+cmpVerdict(a,b)+'</div>';
+  $('#compare-body').innerHTML=html;
+  renderRadar($('#radar-cmp-'+a.id),[{h:a.res.hardness,t:a.res.toughness,s:a.res.strength,d:a.res.ductility,color:'rgba(176,141,62,.55)',stroke:'#8a6a2f'}]);
+  renderRadar($('#radar-cmp-'+b.id),[{h:b.res.hardness,t:b.res.toughness,s:b.res.strength,d:b.res.ductility,color:'rgba(63,118,105,.55)',stroke:'#2c5a50'}]);
+  renderGrains($('#grain-cmp-'+a.id),a.res.grain,a.id,a.eraId>=2,a.res.defectLevel>=2);
+  renderGrains($('#grain-cmp-'+b.id),b.res.grain,b.id,b.eraId>=2,b.res.defectLevel>=2);
+  showModal('modal-compare');
+}
+function cmpCol(l,e){
+  return '<div class="panel" style="box-shadow:none"><h4 style="color:var(--brown-deep);margin-bottom:6px">'+e.eraName+' · '+e.artifact+(l.fav?' ★':'')+'</h4>'+
+    '<p class="muted" style="font-size:13px">'+alloyTxt(e,l.params.alloy)+' · 锻打 '+l.params.forging+' 次'+(e.quench?' · 淬火 '+l.params.quench+'/100':'')+'<br>晶粒：'+l.res.grain.label+'</p>'+
+    '<div class="radar" id="radar-cmp-'+l.id+'" style="width:min(250px,92%)"></div>'+
+    '<div class="grain-box" style="height:110px;margin-top:8px" id="grain-cmp-'+l.id+'"></div>'+
+    (l.res.defectLevel>0?'<p class="muted" style="color:var(--red);font-size:13px;margin-top:6px">⚠ '+l.res.defects.map(function(d){return d.t}).join('；')+'</p>':'<p class="muted" style="color:var(--teal);font-size:13px;margin-top:6px">✓ 工艺合格</p>')+
+  '</div>';
+}
+function cmpVerdict(a,b){
+  var dh=b.res.hardness-a.res.hardness,dt=b.res.toughness-a.res.toughness;
+  return '记录2（'+ERAS[b.eraId].artifact+'）相对记录1（'+ERAS[a.eraId].artifact+'）：硬度 '+(dh>=0?'+':'')+dh+'，韧性 '+(dt>=0?'+':'')+dt+'。'+(a.eraId===b.eraId?'两组属同一时代，适合考察单一变量对性能的影响；':'两组跨时代，同时反映材料体系（青铜→钢）的演进。');
+}
+function exportLog(){
+  var t='===== 古代冶金锻造实验日志 =====\r\n导出时间：'+new Date().toLocaleString('zh-CN')+'\r\n总记录：'+state.logs.length+' 条\r\n\r\n';
+  state.logs.forEach(function(l,i){
+    var e=ERAS[l.eraId];
+    t+='【'+(i+1)+'】'+e.eraName+' · '+e.artifact+(l.fav?' [已收藏]':'')+'\r\n';
+    t+='  时间：'+l.time.toLocaleString('zh-CN')+'\r\n';
+    t+='  参数：'+alloyTxt(e,l.params.alloy)+' | 锻打 '+l.params.forging+' 次 | '+(e.quench?'淬火 '+l.params.quench+'/100':'淬火：时代未发明')+'\r\n';
+    t+='  晶粒：'+l.res.grain.label+'\r\n';
+    t+='  力学：硬度 '+l.res.hardness+' | 韧性 '+l.res.toughness+' | 强度 '+l.res.strength+' | 延展性 '+l.res.ductility+'\r\n';
+    t+='  测试：'+(l.status==='tested'?(l.test?'抗弯折弯折 '+l.test.bendA+'°'+(l.test.bendBrk?'（断裂）':'')+' | 冲击崩损 '+l.test.chipsFull+' 处':'已完成'):'未测试')+'\r\n';
+    if(l.res.defectLevel>0){t+='  缺陷：'+l.res.defects.map(function(d){return d.t}).join('；')+'\r\n';}
+    t+='\r\n';
+  });
+  t+='===== END =====';
+  var done=function(){toast('实验报告已复制到剪贴板');};
+  var fallback=function(){downloadTxt(t);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback);}
+  else{fallback();}
+}
+function downloadTxt(t){
+  var blob=new Blob([t],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='冶金锻造实验日志.txt';document.body.appendChild(a);a.click();a.remove();
+  toast('实验报告已下载为纯文本文件');
+}
+
+/* ============ 里程碑 ============ */
+function renderMilestone(){
+  var n=state.unlocked.filter(function(x){return x}).length;
+  $('#mile-banner').innerHTML=state.allClear?
+    '<h2>🏮 冶金技术演化 · 全部通关</h2><p>五时代工艺链已完整走通。里程碑时间轴全部开放，点击任意时代一键跳转该时代工坊，随时复盘。</p>':
+    '<h2>🗺 冶金技术演化里程碑</h2><p>已解锁 '+n+' / 5 个时代。全部通关后开放一键跳转；已通关时代也可直接跳转。</p>';
+  var list=$('#mile-list');
+  list.innerHTML=ERAS.map(function(e,i){
+    var unlocked=state.unlocked[i];
+    return '<div class="mile-row '+(unlocked?'':'lock')+'">'+
+      '<div class="t">'+e.years+'</div>'+
+      '<div class="axis"><div class="dot"></div></div>'+
+      '<div class="card"><h3>'+e.eraName+' <span class="yr">'+e.artifact+'</span>'+
+      (unlocked?'<span class="muted" style="font-size:12px;margin-left:8px">✓ 已通关</span>':'<span class="muted" style="font-size:12px;margin-left:8px">未解锁</span>')+'</h3>'+
+      '<ul><li>'+e.mile.split(' · ')[0]+'</li><li>'+e.mile.split(' · ')[1]+'</li><li>'+e.mile.split(' · ')[2]+'</li></ul>'+
+      '<div class="btns"><button class="btn small teal" data-jump="'+i+'"'+(unlocked?'':' disabled')+'>跳转该时代工坊</button></div></div></div>';
+  }).join('');
+  $$('[data-jump]',list).forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=parseInt(b.dataset.jump,10);
+      state.cur=i;state.cardShownFor[i]=true;
+      renderStepper();
+      go('forge');
+      enterConsole();
+      toast('已跳转至：'+ERAS[i].eraName+' · '+ERAS[i].artifact);
+    });
+  });
+}
+
+/* ============ 重新开始 ============ */
+function resetAll(){
+  state.cur=0;
+  state.unlocked=[true,false,false,false,false];
+  state.difficulty='basic';
+  state.singleVar=false;state.svTarget='alloy';
+  state.params=stdParams(ERAS[0]);
+  state.logs=[];state.seq=0;state.current=null;
+  state.compareSel=[];state.favOnly=false;state.allClear=false;
+  state.cardShownFor={};
+  $('#sv-toggle').checked=false;
+  $('#btn-favonly').classList.remove('on');
+  document.body.classList.remove('dif-expert');
+  $('#dif-basic').classList.add('on');$('#dif-expert').classList.remove('on');
+  $('#sv-options').classList.add('hidden');
+  hideModal('modal-confirm');hideModal('modal-complete');hideModal('modal-review');hideModal('modal-quiz');
+  renderStepper();renderLogs();renderMilestone();
+  go('home');
+  toast('已重置，回到商周青铜时代');
+}
+
+/* ============ 绑定 ============ */
+function bindAll(){
+  $('#home-start').addEventListener('click',function(){go('intro')});
+  $('#home-intro').addEventListener('click',function(){go('intro')});
+  $('#intro-start').addEventListener('click',function(){enterForge(true)});
+  $('#nav-home').addEventListener('click',function(){go('home')});
+  $('#nav-intro').addEventListener('click',function(){go('intro')});
+  $('#nav-forge').addEventListener('click',function(){enterForge(false)});
+  $('#nav-log').addEventListener('click',function(){go('log')});
+  $('#nav-mile').addEventListener('click',function(){go('milestone')});
+  $('#nav-restart').addEventListener('click',function(){showModal('modal-confirm')});
+  $('#btn-confirm-reset').addEventListener('click',resetAll);
+
+  /* 难度档位 */
+  $('#dif-basic').addEventListener('click',function(){state.difficulty='basic';document.body.classList.remove('dif-expert');$('#dif-basic').classList.add('on');$('#dif-expert').classList.remove('on');updateConsole();});
+  $('#dif-expert').addEventListener('click',function(){state.difficulty='expert';document.body.classList.add('dif-expert');$('#dif-expert').classList.add('on');$('#dif-basic').classList.remove('on');updateConsole();});
+
+  /* 单一变量实验 */
+  $('#sv-toggle').addEventListener('change',function(){
+    state.singleVar=$('#sv-toggle').checked;
+    $('#sv-options').classList.toggle('hidden',!state.singleVar);
+    if(state.singleVar){
+      toast('单一变量模式开启：其余参数已锁定为古人标准值');
+      applySVLocks();
+    }else{
+      var era=ERAS[state.cur];
+      $('#s-alloy').disabled=false;$('#s-forge').disabled=false;$('#s-quench').disabled=!era.quench;
+      refreshSliderUI();
+    }
+  });
+  $$('#sv-options .opt').forEach(function(o){
+    o.addEventListener('click',function(){
+      state.svTarget=o.dataset.sv;
+      $$('#sv-options .opt').forEach(function(x){x.classList.toggle('on',x===o)});
+      if(state.singleVar)applySVLocks();
+    });
+  });
+  $('#btn-std').addEventListener('click',function(){
+    if(state.singleVar){$('#sv-toggle').checked=false;state.singleVar=false;$('#sv-options').classList.add('hidden');}
+    var era=ERAS[state.cur];
+    setParams(stdParams(era));
+    $('#s-alloy').disabled=false;$('#s-forge').disabled=false;$('#s-quench').disabled=!era.quench;
+    toast('已加载古人标准参数：'+alloyTxt(era,era.aStd)+' · 锻打 '+era.fStd+' 次'+(era.quench?' · 淬火 '+era.qStd+'/100':''));
+  });
+
+  /* 标尺 */
+  ['alloy','forge','quench'].forEach(function(k){
+    var s=$('#s-'+k),b=$('#bub-'+k);
+    s.addEventListener('input',function(){
+      state.params[k==='alloy'?'alloy':(k==='forge'?'forging':'quench')]=k==='alloy'?parseFloat(s.value):(k==='forge'?parseInt(s.value,10):parseInt(s.value,10));
+      updateSliderUI(k);
+    });
+    s.addEventListener('pointerdown',function(){b.classList.add('show')});
+    s.addEventListener('pointerup',function(){b.classList.remove('show')});
+    s.addEventListener('pointercancel',function(){b.classList.remove('show')});
+    s.addEventListener('touchstart',function(){b.classList.add('show')});
+    s.addEventListener('touchend',function(){b.classList.remove('show')});
+    s.addEventListener('blur',function(){b.classList.remove('show')});
+  });
+
+  /* 锻造 */
+  $('#btn-forge-start').addEventListener('click',startForge);
+  $('#btn-reforge').addEventListener('click',enterConsole);
+  $('#btn-to-test').addEventListener('click',enterTest);
+  $('#btn-run-test').addEventListener('click',runTest);
+
+  /* 视图切换 */
+  $('#seg-macro').addEventListener('click',function(){setView('macro')});
+  $('#seg-micro').addEventListener('click',function(){setView('micro')});
+  $('#btn-view-toggle').addEventListener('click',function(){
+    var micro=$('#view-micro').classList.contains('hidden');
+    setView(micro?'micro':'macro');
+  });
+
+  /* 测试后 */
+  $('#btn-quiz').addEventListener('click',startQuiz);
+  $('#btn-to-log').addEventListener('click',function(){go('log')});
+
+  /* 日志 */
+  $('#btn-export').addEventListener('click',exportLog);
+  $('#btn-favonly').addEventListener('click',function(){
+    state.favOnly=!state.favOnly;
+    this.classList.toggle('on',state.favOnly);
+    renderLogs();
+    toast(state.favOnly?'已切换为仅看收藏':'已显示全部记录');
+  });
+  $('#btn-compare').addEventListener('click',showCompare);
+
+  /* 通关 */
+  $('#btn-to-mile').addEventListener('click',function(){hideModal('modal-complete');go('milestone')});
+  $('#btn-complete-restart').addEventListener('click',function(){resetAll();go('home')});
+
+  /* 通用关闭 */
+  $$('.m-close').forEach(function(b){b.addEventListener('click',function(){hideModal(b.dataset.close)})});
+  $$('[data-close]').forEach(function(b){b.addEventListener('click',function(){hideModal(b.dataset.close)})});
+}
+function applySVLocks(){
+  var era=ERAS[state.cur],t=state.svTarget,sp=stdParams(era);
+  if(t==='alloy'){$('#s-alloy').disabled=false;}
+  else{$('#s-alloy').value=String(sp.alloy);$('#s-alloy').disabled=true;}
+  if(t==='forge'){$('#s-forge').disabled=false;}
+  else{$('#s-forge').value=String(sp.forging);$('#s-forge').disabled=true;}
+  if(t==='quench'){$('#s-quench').disabled=!era.quench;}
+  else{$('#s-quench').value=String(era.quench?sp.quench:0);$('#s-quench').disabled=true;}
+  refreshSliderUI();
+}
+
+/* ============ 启动 ============ */
+function init(){
+  state.params=stdParams(ERAS[0]);
+  bindAll();
+  renderStepper();
+  renderLogs();
+  renderMilestone();
+  updateConsole();
+  renderHomeDocent();
+  go('home');
+}
+init();
+</script>
+
+
+</body>
+</html>
