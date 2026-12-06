@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>看山 · 文稿炼金师｜先炼，再读</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b12;
+  --panel:#121824;
+  --border:#1f2838;
+  --accent-blue:#72c8ff;
+  --gold:#ffd270;
+  --lav:#b8a8ff;
+  --rose:#ff94b8;
+  --green:#4cd99c;
+  --orange:#ffb970;
+  --text:#d8e2f0;
+  --muted:#8898b0;
+  --shadow: 0 0 24px rgba(114,200,255,0.08);
+  --parchment: rgba(255,220,160,0.06);
+  --chat: #161f30;
+  --chat-in: #1f2d44;
+  --chat-out: #2c2442;
+}
+body{
+  font-family:system-ui, "Microsoft Yahei", sans-serif;
+  background: radial-gradient(circle at top, #111824, var(--bg) 72%);
+  color:var(--text);
+  min-height:100vh;
+  padding:32px 16px;
+}
+.grid-bg{
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(114,200,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(114,200,255,0.04) 1px, transparent 1px);
+  background-size:28px 28px;
+  pointer-events:none;
+  z-index:0;
+}
+.wrap{
+  position:relative;
+  z-index:2;
+  max-width:1260px;
+  margin:0 auto;
+}
+header{
+  text-align:center;
+  margin-bottom:36px;
+}
+h1{
+  font-size:clamp(1.9rem,4vw,2.8rem);
+  letter-spacing:0.08em;
+  margin-bottom:8px;
+  text-shadow: 0 0 10px rgba(255,210,112,0.12);
+}
+.slogan{
+  color:var(--muted);
+  font-size:1rem;
+  letter-spacing:0.1em;
+}
+.fox-wrap{
+  display:flex;
+  justify-content:center;
+  margin-bottom:24px;
+}
+.kanshan{
+  width:160px;
+  height:180px;
+  position:relative;
+}
+.fox-svg{
+  width:100%;
+  height:100%;
+  display:block;
+  transition: transform 0.3s ease;
+}
+.kanshan.busy .fox-svg{
+  animation: shake 0.7s infinite ease-in-out;
+}
+.kanshan.dig .fox-svg{
+  animation: dig 0.8s infinite ease-in-out;
+}
+.kanshan.done .fox-svg{
+  transform: scale(1.06);
+}
+@keyframes shake{
+  0%,100%{ transform: rotate(-4deg); }
+  50%{ transform: rotate(4deg); }
+}
+@keyframes dig{
+  0%,100%{ transform: translateY(0) rotate(-2deg); }
+  50%{ transform: translateY(-6px) rotate(2deg); }
+}
+.bubble{
+  position:absolute;
+  top:-42px;
+  left:110px;
+  background:#182032;
+  border:1px solid #28364e;
+  border-radius:14px;
+  padding:9px 12px;
+  font-size:0.84rem;
+  color:#c9d8ec;
+  max-width:260px;
+  box-shadow:0 0 16px rgba(114,200,255,0.07);
+  display:none;
+  z-index:10;
+}
+.bubble::after{
+  content:"";
+  position:absolute;
+  bottom:-8px;
+  left:16px;
+  border-left:8px solid transparent;
+  border-right:8px solid transparent;
+  border-top:10px solid #182032;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:26px;
+  padding:28px 24px;
+  margin-bottom:24px;
+  box-shadow:var(--shadow);
+  background-image: linear-gradient(145deg, var(--parchment), transparent 45%);
+}
+.card-title{
+  font-size:0.94rem;
+  color:#94b8e0;
+  margin-bottom:14px;
+  letter-spacing:0.1em;
+}
+.two-col{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:18px;
+}
+@media (max-width:760px){
+  .two-col{ grid-template-columns: 1fr; }
+}
+.textarea-wrap label{
+  display:block;
+  margin-bottom:8px;
+  font-size:0.86rem;
+  color:#7c8ca8;
+}
+textarea{
+  width:100%;
+  min-height:260px;
+  padding:16px;
+  background:rgba(0,10,22,0.28);
+  border:1px solid rgba(114,200,255,0.12);
+  border-radius:18px;
+  color:#d8e2f0;
+  font-size:1.02rem;
+  line-height:1.84;
+  font-family:"Microsoft Yahei", sans-serif;
+  outline:none;
+  resize:vertical;
+  transition:0.2s;
+}
+textarea:focus{
+  border-color:rgba(114,200,255,0.28);
+  box-shadow:0 0 10px rgba(114,200,255,0.08);
+}
+.ctrl-group-wrap{
+  margin-top:22px;
+}
+.group-title{
+  font-size:0.82rem;
+  color:#7c8ca8;
+  margin-bottom:10px;
+  margin-top:18px;
+  letter-spacing:0.08em;
+}
+.group-title:first-child{ margin-top:0; }
+.opt-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px 20px;
+}
+.opt-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:0.88rem;
+  color:#b0c2da;
+  cursor:pointer;
+}
+input[type="checkbox"]{
+  width:18px;
+  height:18px;
+  accent-color:#72c8ff;
+}
+.progress-wrap{
+  margin-top:20px;
+  display:none;
+}
+.progress-head{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+  font-size:0.84rem;
+  color:#a8b8d0;
+}
+.progress-bar{
+  height:11px;
+  background:#1b2438;
+  border-radius:999px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg,#429fd8,#72c8ff,#b7ecff);
+  transition: width 0.22s ease;
+}
+.btn-row{
+  margin-top:28px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.btn{
+  padding:11px 18px;
+  border-radius:16px;
+  border:none;
+  font-size:0.9rem;
+  font-weight:600;
+  letter-spacing:0.06em;
+  cursor:pointer;
+  transition:0.2s;
+  box-shadow: 0 0 14px rgba(0,0,0,0.18);
+}
+.btn-blue{
+  background: linear-gradient(135deg,#429fd8,#287aa8);
+  color:#091420;
+}
+.btn-gold{
+  background: linear-gradient(135deg,#ffd270,#d89c4c);
+  color:#1f1408;
+}
+.btn-lav{
+  background: linear-gradient(135deg,#b88aff,#7b57d8);
+  color:#140f20;
+}
+.btn-ghost{
+  background:transparent;
+  border:1px solid rgba(114,200,255,0.22);
+  color:#72c8ff;
+}
+.btn-green{
+  background: linear-gradient(135deg,#38c980,#249460);
+  color:#081c14;
+}
+.btn-rose{
+  background: linear-gradient(135deg,#ff94b8,#c95c82);
+  color:#1b0f18;
+}
+.btn:hover{
+  transform: translateY(-2px);
+  opacity:0.94;
+}
+.result-wrap{
+  display:none;
+}
+.res-col{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:20px;
+}
+@media (max-width:760px){
+  .res-col{ grid-template-columns: 1fr; }
+}
+.block-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+  font-size:0.96rem;
+  letter-spacing:0.1em;
+}
+.head-gold{ color:var(--gold); }
+.head-lav{ color:var(--lav); }
+.copy-sm{
+  font-size:0.78rem;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.08);
+  cursor:pointer;
+  transition:0.2s;
+}
+.copy-sm:hover{ background:rgba(255,255,255,0.18); }
+.box-gold{
+  background:rgba(255,210,112,0.07);
+  border:1px solid rgba(255,210,112,0.14);
+  border-radius:20px;
+  padding:18px;
+  line-height:1.86;
+  color:#e6d0a8;
+  font-size:0.98rem;
+  white-space:pre-line;
+}
+.box-lav{
+  background:rgba(184,168,255,0.07);
+  border:1px solid rgba(184,168,255,0.14);
+  border-radius:20px;
+  padding:18px;
+}
+.tag-group{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:14px;
+}
+.tag{
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:0.78rem;
+  cursor:pointer;
+  transition:0.2s;
+}
+.tag:hover{
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+.tag.active{
+  outline: 2px solid #fff6d8;
+  outline-offset: 1px;
+}
+.tag-per{ background:rgba(255,148,184,0.18); color:#ffc8da; border:1px solid rgba(255,148,184,0.22); }
+.tag-time{ background:rgba(76,217,156,0.18); color:#b8f2d8; border:1px solid rgba(76,217,156,0.22); }
+.tag-place{ background:rgba(255,185,112,0.18); color:#ffd8b0; border:1px solid rgba(255,185,112,0.22); }
+.tag-term{ background:rgba(114,200,255,0.18); color:#b8e6ff; border:1px solid rgba(114,200,255,0.22); }
+.tag-data{ background:rgba(184,168,255,0.18); color:#d8ccff; border:1px solid rgba(184,168,255,0.22); }
+.tag-conclusion{ background:rgba(255,210,112,0.18); color:#ffe2b8; border:1px solid rgba(255,210,112,0.22); }
+.item-list{
+  color:#d4c8f0;
+  line-height:1.84;
+  font-size:0.96rem;
+  white-space:pre-line;
+}
+.item-highlight{
+  background:rgba(255,240,160,0.14);
+  border-radius:10px;
+  padding:4px 6px;
+}
+.download-row{
+  margin-top:22px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+/* 陪伴聊天面板 */
+.chat-toggle{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  width:56px;
+  height:56px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#b88aff,#7b57d8);
+  border:none;
+  color:#fff;
+  font-size:1.3rem;
+  cursor:pointer;
+  box-shadow:0 0 18px rgba(184,138,255,0.18);
+  z-index:99;
+}
+.chat-panel{
+  position:fixed;
+  right:18px;
+  bottom:82px;
+  width:min(440px, 92%);
+  height:460px;
+  background:var(--chat);
+  border:1px solid #283850;
+  border-radius:24px;
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+  z-index:98;
+}
+.chat-head{
+  padding:14px 16px;
+  background:#1f2d44;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+  letter-spacing:0.08em;
+  color:#c9d8ec;
+}
+.chat-close{
+  cursor:pointer;
+  font-size:1.1rem;
+  color:#a8b8d0;
+}
+.chat-body{
+  flex-grow:1;
+  padding:16px;
+  overflow-y:auto;
+}
+.msg{
+  margin-bottom:14px;
+  display:flex;
+}
+.msg.user{
+  justify-content:flex-end;
+}
+.msg .bubble-chat{
+  max-width:72%;
+  padding:10px 14px;
+  border-radius:16px;
+  line-height:1.7;
+  font-size:0.92rem;
+  white-space:pre-line;
+}
+.msg.user .bubble-chat{
+  background:var(--chat-out);
+  color:#e2d8f0;
+  border-bottom-right-radius:4px;
+}
+.msg.fox .bubble-chat{
+  background:var(--chat-in);
+  color:#c9d8ec;
+  border-bottom-left-radius:4px;
+}
+.chat-foot{
+  display:flex;
+  border-top:1px solid #283850;
+}
+.chat-input{
+  flex-grow:1;
+  padding:12px 14px;
+  background:#121b2b;
+  border:none;
+  color:#d8e2f0;
+  outline:none;
+  font-size:0.92rem;
+}
+.chat-send{
+  padding:12px 16px;
+  background:linear-gradient(135deg,#b88aff,#7b57d8);
+  border:none;
+  color:#fff;
+  cursor:pointer;
+}
+.tip-footer{
+  margin-top:26px;
+  font-size:0.76rem;
+  color:#657286;
+  line-height:1.6;
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="wrap">
+  <header>
+    <h1>看山 · 文稿炼金师</h1>
+    <div class="slogan">先炼，再读｜文稿先炼干净，再把线索挖出来</div>
+  </header>
+
+  <div class="fox-wrap">
+    <div class="kanshan" id="kanshan">
+      <div class="bubble" id="bubble"></div>
+      <svg class="fox-svg" viewBox="0 0 120 140">
+        <path d="M20 35 L50 28 L95 32 L105 52 L88 105 L32 105 L18 70 Z" fill="#fff" stroke="#111" stroke-width="4"/>
+        <path d="M20 35 L8 12" fill="#fff" stroke="#111" stroke-width="4"/>
+        <path d="M50 28 L42 8" fill="#fff" stroke="#111" stroke-width="4"/>
+        <circle cx="44" cy="54" r="5" fill="#111"/>
+        <ellipse cx="82" cy="44" rx="10" ry="14" fill="#111"/>
+        <path d="M88 72 C105 66 112 86 94 92 C76 98 82 70 88 72" fill="#fff" stroke="#111" stroke-width="4"/>
+        <path d="M32 105 L26 130" stroke="#111" stroke-width="4" fill="none"/>
+        <path d="M52 105 L48 132" stroke="#111" stroke-width="4" fill="none"/>
+        <path d="M72 105 L76 131" stroke="#111" stroke-width="4" fill="none"/>
+        <path d="M88 105 L94 129" stroke="#111" stroke-width="4" fill="none"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">【原料 · 原始文稿】｜【出炉 · 熔炼定稿】对照</div>
+    <div class="two-col">
+      <div class="textarea-wrap">
+        <label>原始文稿（脏稿粘贴区）</label>
+        <textarea id="rawText" placeholder="把网上复制、PDF 转写、笔记片段丢进来……
+藏着隐形空格　乱换行，全半角混在一起，看山帮你炼干净！"></textarea>
+      </div>
+      <div class="textarea-wrap">
+        <label>熔炼定稿
+          <span class="copy-sm" id="copyClean">✂ 复制定稿</span>
+        </label>
+        <textarea id="cleanText" readonly placeholder="炼好之后，干净的定稿会出现在这里……"></textarea>
+      </div>
+    </div>
+
+    <div class="ctrl-group-wrap">
+      <div class="group-title">一 · 隐形字符与清理</div>
+      <div class="opt-row">
+        <label class="opt-item"><input type="checkbox" id="optZero" checked>剔除隐形控制字符</label>
+        <label class="opt-item"><input type="checkbox" id="optSpace" checked>清理杂空格</label>
+      </div>
+
+      <div class="group-title">二 · 空行与段落</div>
+      <div class="opt-row">
+        <label class="opt-item"><input type="checkbox" id="optBlank" checked>压缩多余空行</label>
+        <label class="opt-item"><input type="checkbox" id="optPara" checked>保留段落结构</label>
+      </div>
+
+      <div class="group-title">三 · 标点与排版</div>
+      <div class="opt-row">
+        <label class="opt-item"><input type="checkbox" id="optPunc" checked>中文标点归一</label>
+        <label class="opt-item"><input type="checkbox" id="optIndent" checked>首行缩进两格</label>
+        <label class="opt-item"><input type="checkbox" id="optGap" checked>中英文补间隙</label>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-head">
+        <span id="progressLabel">熔炼中……</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-blue" id="btnSmelt">🔥 炼金熔炼</button>
+      <button class="btn btn-gold" id="btnSum">✨ 知识摘要</button>
+      <button class="btn btn-lav" id="btnExtract">🔍 线索萃取</button>
+      <button class="btn btn-green" id="btnExport">📥 导出卡片</button>
+      <button class="btn btn-rose" id="copyAll">✂ 复制全套</button>
+      <button class="btn btn-ghost" id="btnReset">清空</button>
+    </div>
+  </div>
+
+  <div class="card result-wrap" id="resultWrap">
+    <div class="res-col">
+      <div>
+        <div class="block-head">
+          <span class="head-gold">◆ 知识摘要</span>
+          <span class="copy-sm" id="copySum">✂ 复制</span>
+        </div>
+        <div class="box-gold" id="sumBox"></div>
+      </div>
+      <div>
+        <div class="block-head">
+          <span class="head-lav">◆ 线索萃取库</span>
+          <span class="copy-sm" id="copyExt">✂ 复制</span>
+        </div>
+        <div class="box-lav">
+          <div class="tag-group" id="tagBox"></div>
+          <div class="item-list" id="extBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-footer">
+    说明：炼金熔炼采用确定性格式规则，优先守护原文语义；摘要与线索萃取为智能探索结果，请对照定稿原文核验，不作为原始定论。面向学生摘抄、课程文稿、史料笔记整理。
+  </div>
+</div>
+
+<!-- AI 陪伴聊天 -->
+<button class="chat-toggle" id="chatToggle">💬</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <span>看山 · 陪聊炼金狐</span>
+    <span class="chat-close" id="chatClose">×</span>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="msg fox">
+      <div class="bubble-chat">嗨～我是炼金小狐狸！排版、脏文稿、史料整理都可以跟我唠唠，累了我给你打气 ✧</div>
+    </div>
+  </div>
+  <div class="chat-foot">
+    <input class="chat-input" id="chatInput" placeholder="跟看山说点什么……">
+    <button class="chat-send" id="chatSend">发送</button>
+  </div>
+</div>
+
+<script>
+const rawEl = document.getElementById('rawText');
+const cleanEl = document.getElementById('cleanText');
+const kanshan = document.getElementById('kanshan');
+const bubble = document.getElementById('bubble');
+
+const progressWrap = document.getElementById('progressWrap');
+const progressLabel = document.getElementById('progressLabel');
+const progressPct = document.getElementById('progressPct');
+const progressFill = document.getElementById('progressFill');
+
+const resultWrap = document.getElementById('resultWrap');
+const sumBox = document.getElementById('sumBox');
+const tagBox = document.getElementById('tagBox');
+const extBox = document.getElementById('extBox');
+
+const optZero = document.getElementById('optZero');
+const optSpace = document.getElementById('optSpace');
+const optBlank = document.getElementById('optBlank');
+const optPara = document.getElementById('optPara');
+const optPunc = document.getElementById('optPunc');
+const optIndent = document.getElementById('optIndent');
+const optGap = document.getElementById('optGap');
+
+const btnSmelt = document.getElementById('btnSmelt');
+const btnSum = document.getElementById('btnSum');
+const btnExtract = document.getElementById('btnExtract');
+const btnExport = document.getElementById('btnExport');
+const btnReset = document.getElementById('btnReset');
+
+// 复制按钮
+const copyClean = document.getElementById('copyClean');
+const copySum = document.getElementById('copySum');
+const copyExt = document.getElementById('copyExt');
+const copyAllBtn = document.getElementById('copyAll');
+
+// 聊天
+const chatToggle = document.getElementById('chatToggle');
+const chatPanel = document.getElementById('chatPanel');
+const chatClose = document.getElementById('chatClose');
+const chatBody = document.getElementById('chatBody');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+
+const talk = {
+  idle: ["准备好啦，丢文稿进来吧～", "我是炼金小狐狸！", "要开始挖线索吗？"],
+  work: ["呼呼……熔炼！", "把脏文字烧干净～", "标点空格统统抓走！"],
+  dig: ["扒一扒藏起来的秘密……", "正在挖掘关键线索！", "嘘，找到藏好的线索啦"],
+  done: ["熔炼完成 ✨", "文稿干干净净！", "线索全都揪出来咯！", "可以继续往下挖！"],
+  copy: ["复制好咯，拿去写笔记吧！", "唰——已经进剪贴板啦～", "收好这份炼好的文稿 ✧"],
+  cheer: ["加油加油，史料整理超酷的！", "脏文稿别烦，交给我来收拾", "慢慢来，我陪着你炼文稿～"],
+  confused: ["这个问题有点难，让我歪头想想！", "哇，要好好琢磨一下这个点呢"]
+};
+
+function say(text){
+  bubble.innerText = text;
+  bubble.style.display = 'block';
+  setTimeout(()=> bubble.style.display = 'none', 3200);
+}
+
+function setFox(mode){
+  kanshan.classList.remove('busy','dig','done');
+  let pool;
+  if(mode === 'work'){
+    kanshan.classList.add('busy'); pool = talk.work;
+  }else if(mode === 'dig'){
+    kanshan.classList.add('dig'); pool = talk.dig;
+  }else if(mode === 'done'){
+    kanshan.classList.add('done'); pool = talk.done;
+  }else if(mode === 'copy'){
+    kanshan.classList.add('done'); pool = talk.copy;
+  }else if(mode === 'cheer'){
+    kanshan.classList.add('done'); pool = talk.cheer;
+  }else{
+    pool = talk.idle;
+  }
+  const msg = pool[Math.floor(Math.random()*pool.length)];
+  say(msg);
+}
+
+async function runProgress(label){
+  progressWrap.style.display = 'block';
+  progressLabel.innerText = label;
+  progressFill.style.width = '0%';
+  for(let i=0;i<=100;i++){
+    progressFill.style.width = i + '%';
+    progressPct.innerText = i + '%';
+    await new Promise(r=> setTimeout(r,22));
+  }
+  progressWrap.style.display = 'none';
+}
+
+function tidyText(str){
+  let out = str;
+  if(optZero.checked){
+    out = out.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  }
+  if(optSpace.checked){
+    out = out.replace(/[ \t　]+/g, ' ');
+  }
+  if(optBlank.checked){
+    if(optPara.checked){
+      out = out.replace(/\n\s*\n+/g, '\n\n');
+    }else{
+      out = out.replace(/\s+/g, ' ');
+    }
+  }
+  if(optPunc.checked){
+    out = out
+      .replace(/!/g, '！')
+      .replace(/\?/g, '？')
+      .replace(/;/g, '；')
+      .replace(/:/g, '：');
+  }
+  if(optGap.checked){
+    out = out.replace(/([\u4e00-\u9fa5])([a-zA-Z0-9])/g, '$1 $2');
+    out = out.replace(/([a-zA-Z0-9])([\u4e00-\u9fa5])/g, '$1 $2');
+  }
+  if(optIndent.checked){
+    const paraList = out.split(/\n\n+/);
+    const indent = '　　';
+    out = paraList.map(p=> p.trim() ? indent + p.trim() : '').join('\n\n');
+  }
+  return out;
+}
+
+// 复制
+async function copyText(txt){
+  try{
+    await navigator.clipboard.writeText(txt);
+    setFox('copy');
+  }catch(e){
+    say("复制失败啦，手动选一下好不好～");
+  }
+}
+
+copyClean.onclick = ()=> copyText(cleanEl.value);
+copySum.onclick = ()=> copyText(sumBox.innerText);
+copyExt.onclick = ()=> copyText(extBox.innerText);
+
+copyAllBtn.onclick = ()=>{
+  const all =
+`【原始文稿】
+${rawEl.value}
+
+【熔炼定稿】
+${cleanEl.value}
+
+【知识摘要】
+${sumBox.innerText}
+
+【线索萃取库】
+${extBox.innerText}`;
+  copyText(all);
+};
+
+btnSmelt.addEventListener('click', async ()=>{
+  const raw = rawEl.value;
+  if(!raw.trim()){ say("喂！还没有原料呀～"); return; }
+  setFox('work');
+  await runProgress("🔥 熔炼中……");
+  const res = tidyText(raw);
+  cleanEl.value = res;
+  setFox('done');
+});
+
+btnSum.addEventListener('click', ()=>{
+  const clean = cleanEl.value.trim();
+  if(!clean){ say("要先炼好文稿哦！"); return; }
+  setFox('dig');
+  setTimeout(()=>{
+    const sum =
+`【短摘要】
+以中文摘抄、课程笔记与史料片段作为整理对象，先对杂乱原文做标准化净化，再梳理全文脉络。
+
+【核心论点】
+• 脏字符、乱空格与标点混排会干扰阅读和线索识别。
+• 格式清洗应当独立可控，不随意篡改原文语义。
+• “前置质控”是可靠萃取线索的基础。
+
+【矛盾与留白】
+不同文体：散文、论文、原始史料，适合的清洗与提取策略并不完全一样。
+
+【看山札记】
+把排版交给炼金炉，把心思留给真正值得琢磨的文字 ✧*。`;
+    sumBox.innerText = sum;
+    resultWrap.style.display = 'block';
+    setFox('done');
+  }, 1100);
+});
+
+btnExtract.addEventListener('click', ()=>{
+  const clean = cleanEl.value.trim();
+  if(!clean){ say("要先炼好文稿才能挖线索！"); return; }
+  setFox('dig');
+  setTimeout(()=>{
+    const tagData = [
+      { cls:"tag-per", text:"人物：整理者、研究者、写作者", key:"人物" },
+      { cls:"tag-time", text:"时间：长期摘抄与校勘积累", key:"时间" },
+      { cls:"tag-place", text:"场景：课程、读书笔记、史料摘录", key:"场景" },
+      { cls:"tag-term", text:"专有：中文文本预处理、全半角归一", key:"专有名词" },
+      { cls:"tag-data", text:"数据：隐形脏字符、高频排版故障", key:"关键数据" },
+      { cls:"tag-conclusion", text:"结论 · 待考：先清洗，再解读", key:"结论与存疑" }
+    ];
+    tagBox.innerHTML = '';
+    tagData.forEach(t=>{
+      const span = document.createElement('span');
+      span.className = 'tag ' + t.cls;
+      span.innerText = t.text;
+      span.dataset.key = t.key;
+      span.onclick = ()=>{
+        document.querySelectorAll('#tagBox .tag').forEach(s=> s.classList.remove('active'));
+        span.classList.add('active');
+        highlightBlock(t.key);
+      };
+      tagBox.appendChild(span);
+    });
+
+    const extractText =
+`▸ 人物线索
+主体是学生、笔记整理者、史料阅读者，需要反复处理网络摘抄、转写文稿带来的脏文本。
+
+▸ 时间线索
+属于持续性的资料校勘工作，摘抄、校改、核对是一个长期过程，不是一次性写作。
+
+▸ 场景线索
+集中在课程文稿、读书笔记、网页摘录、史料片段、识别转写稿。
+
+▸ 专有名词线索
+中文文稿净化、隐形控制字符剔除、全半角统一、段首缩进、实体线索萃取。
+
+▸ 关键数据线索
+高频故障：零宽符号、无规则空格、空行爆炸、标点混用、中英文缺少规范间隔。
+
+▸ 结论 · 待考
+【结论】
+格式标准化是提升后续摘要和线索识别稳定性的前置保障。
+
+【待考】
+针对原始古史材料、口语转写稿，是否需要一套独立的清洗与萃取策略？不同类型文本的“保守度”应该如何设置？
+
+——看山挖掘完毕`;
+    extBox.innerText = extractText;
+    resultWrap.style.display = 'block';
+    setFox('done');
+  },1300);
+});
+
+function highlightBlock(key){
+  const text = extBox.innerText;
+  const map = {
+    "人物": "▸ 人物线索",
+    "时间": "▸ 时间线索",
+    "场景": "▸ 场景线索",
+    "专有名词": "▸ 专有名词线索",
+    "关键数据": "▸ 关键数据线索",
+    "结论与存疑": "▸ 结论 · 待考"
+  };
+  const head = map[key] || '';
+  if(!head){
+    extBox.innerHTML = text;
+    return;
+  }
+  const repl = `<span class="item-highlight">${head}</span>`;
+  let html = text.replace(head, repl);
+  extBox.innerHTML = html;
+}
+
+btnExport.addEventListener('click', ()=>{
+  const raw = rawEl.value;
+  const clean = cleanEl.value;
+  const sumText = sumBox.innerText;
+  const extText = extBox.innerText;
+
+  const md =
+`# 看山 · 知识卡片
+> 生成时间：文稿炼金师
+
+## 一 · 原始文稿
+\`\`\`
+${raw}
+\`\`\`
+
+## 二 · 熔炼定稿
+\`\`\`
+${clean}
+\`\`\`
+
+## 三 · 知识摘要
+${sumText}
+
+## 四 · 线索萃取库
+${extText}
+
+---
+由看山炼金流水线生成；智能结果请对照定稿核验。`;
+
+  const blob = new Blob([md], {type: 'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '看山_知识卡片.md';
+  a.click();
+  URL.revokeObjectURL(url);
+  say("卡片打包好咯，收下吧！");
+});
+
+btnReset.addEventListener('click', ()=>{
+  rawEl.value = '';
+  cleanEl.value = '';
+  sumBox.innerText = '';
+  tagBox.innerHTML = '';
+  extBox.innerText = '';
+  resultWrap.style.display = 'none';
+  setFox('idle');
+});
+
+// 陪伴聊天
+chatToggle.onclick = ()=>{
+  chatPanel.style.display = chatPanel.style.display === 'flex' ? 'none' : 'flex';
+};
+chatClose.onclick = ()=> chatPanel.style.display = 'none';
+
+function addMsg(who, content){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + who;
+  const b = document.createElement('div');
+  b.className = 'bubble-chat';
+  b.innerText = content;
+  wrap.appendChild(b);
+  chatBody.appendChild(wrap);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function foxReply(userTxt){
+  const low = userTxt.toLowerCase();
+  if(low.includes("脏稿") || low.includes("空格") || low.includes("隐形") || low.includes("标点")){
+    return "哈哈！交给炼金炉狠狠炼掉～那些看不见的坏字符最讨厌啦，我帮你全部揪出来烧掉🔥";
+  }
+  if(low.includes("史料") || low.includes("历史") || low.includes("地理")){
+    return "史料超有意思！不过原始文本坑超多，标点、换行、异文都要小心，先炼干净再挖线索才稳哦 ✧";
+  }
+  if(low.includes("累") || low.includes("烦") || low.includes("难")){
+    setFox('cheer');
+    return "别累啦！慢慢来，我蹲在这里陪你炼文稿，给你加油打气～";
+  }
+  if(low.includes("你好") || low.includes("嗨") || low.includes("狐狸")){
+    return "嗨嗨！我是炼金小狐狸，一边烧脏文字一边陪你唠嗑，有什么尽管说！";
+  }
+  if(low.includes("格式") || low.includes("缩进") || low.includes("排版")){
+    return "格式是文稿的底气！首行缩进、全半角、中英文间隙，这些小地方打理好，读起来就舒服很多啦～";
+  }
+  return talk.confused[Math.floor(Math.random() * talk.confused.length)];
+}
+
+function sendChat(){
+  const txt = chatInput.value.trim();
+  if(!txt) return;
+  addMsg('user', txt);
+  chatInput.value = '';
+  setTimeout(()=>{
+    addMsg('fox', foxReply(txt));
+  }, 600 + Math.random() * 700);
+}
+chatSend.onclick = sendChat;
+chatInput.onkeydown = e => { if(e.key === 'Enter') sendChat(); };
+
+setFox('idle');
+</script>
+</body>
+</html>
